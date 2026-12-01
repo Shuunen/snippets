@@ -111,6 +111,8 @@ function linuxConfigs(platform: Platform): Config[] {
     { local: `${home}/.config/xfce4/helpers.rc`, renameTo: 'xfce4-helpers.rc' },
     { local: `${home}/.config/Thunar/uca.xml`, renameTo: 'thunar-user-actions.xml' },
     { local: `${home}/.local/bin/copy-path`, renameTo: 'thunar-copy-path.sh' },
+    { local: `${home}/.local/bin/extract-progress`, renameTo: 'thunar-extract-progress.sh' },
+    { local: `${home}/.local/bin/create-archive-progress`, renameTo: 'thunar-create-archive-progress.sh' },
     { local: `${home}/.local/bin/repo-check-launch`, renameTo: 'repo-check-launch.sh' },
     // { local: `${home}/.local/share/nautilus/scripts/Shrink all pdf` },
     // { local: `${home}/.local/share/nautilus/scripts/Take screenshot` },
