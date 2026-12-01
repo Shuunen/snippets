@@ -108,6 +108,7 @@ function linuxConfigs(platform: Platform): Config[] {
     // the PWA id differs per machine, repo-check-launch writes these lines itself
     { local: `${applications}/repo-check.desktop`, removeLinesMatching: [/^(?:Icon|StartupWMClass)=/u] },
     { local: `${home}/.local/share/kio/servicemenus/take-screenshot.desktop` },
+    { local: `${home}/.config/monitors.xml`, renameTo: 'linux-monitors.xml' },
     { local: `${home}/.config/xfce4/helpers.rc`, renameTo: 'xfce4-helpers.rc' },
     { local: `${home}/.config/Thunar/uca.xml`, renameTo: 'thunar-user-actions.xml' },
     { local: `${home}/.local/bin/copy-path`, renameTo: 'thunar-copy-path.sh' },
