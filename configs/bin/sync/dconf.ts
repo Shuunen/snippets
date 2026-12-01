@@ -59,30 +59,51 @@ const runDconf: DconfRunner = (args, input) => {
 }
 
 /**
- * Dump a dconf folder as text (INI format), an empty string if the folder holds nothing or dconf is missing
+ * Dump a dconf folder as text (INI format), an empty string meaning the folder holds nothing
  * @param filepath the dconf pseudo file path
+ * @param run runs one dconf command
  * @returns the dump
+ * @throws {Error} when dconf is missing or fails, so a failed dump is never mistaken for an empty folder
  */
-/* v8 ignore next */
-export function readDconf(filepath: string): string {
-  const result = runDconf(['dump', dconfFolder(filepath)])
-  return result.isOk ? result.stdout : ''
+export function readDconf(filepath: string, run: DconfRunner = runDconf): string {
+  const result = run(['dump', dconfFolder(filepath)])
+  if (!result.isOk) throw new Error(`dconf dump failed for ${filepath}`)
+  return result.stdout
 }
 
 /**
- * Make a dconf folder hold exactly the given dump : it is emptied first, so keys missing from the dump are
- * removed too. The previous content is dumped beforehand and loaded back if the new one is refused
+ * List the full dconf key paths of a dump
+ * @param folder the dconf folder the dump comes from
+ * @param dump the dump (INI format)
+ * @returns the key paths
+ * @example dconfKeys('/a/', '[/]\nx=1\n[b]\ny=2') // ['/a/x', '/a/b/y']
+ */
+export function dconfKeys(folder: string, dump: string): string[] {
+  const keys: string[] = []
+  let section = ''
+  for (const line of dump.split('\n')) {
+    const header = /^\[(?<name>.*)\]$/u.exec(line)?.groups?.name
+    if (header !== undefined) section = header === '/' ? '' : `${header}/`
+    else if (line.includes('=') && !line.startsWith('#')) keys.push(`${folder}${section}${line.slice(0, line.indexOf('='))}`)
+  }
+  return keys
+}
+
+/**
+ * Make a dconf folder hold exactly the given dump : the dump is loaded first (so a refused dump changes nothing),
+ * then the keys the old content had and the dump lacks are reset
  * @param folder the dconf folder
  * @param content the dump to load
  * @param run runs one dconf command
- * @returns true if the folder now holds exactly the dump, false if nothing changed or the old content was restored
+ * @returns true if the folder now holds exactly the dump, false if dconf refused something
  */
 export function replaceDconf(folder: string, content: string, run: DconfRunner = runDconf): boolean {
   const backup = run(['dump', folder])
-  if (!backup.isOk || !run(['reset', '-f', folder]).isOk) return false
-  if (run(['load', folder], content).isOk) return true
-  run(['load', folder], backup.stdout)
-  return false
+  if (!backup.isOk || !run(['load', folder], content).isOk) return false
+  const kept = new Set(dconfKeys(folder, content))
+  return dconfKeys(folder, backup.stdout)
+    .filter(key => !kept.has(key))
+    .every(key => run(['reset', key]).isOk)
 }
 
 /**

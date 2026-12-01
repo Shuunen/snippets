@@ -1,4 +1,4 @@
-import { copyFileSync, readFileSync, writeFileSync } from 'node:fs'
+import { copyFileSync, readFileSync } from 'node:fs'
 import { chmod, mkdir, rename, stat, writeFile } from 'node:fs/promises'
 import path from 'node:path'
 import { Result } from 'shuutils'
@@ -60,9 +60,18 @@ export function normalizePathWithSlash(filepath: string, shouldUseTilde = false,
  */
 /* v8 ignore next */
 export async function copy(source: string, destination: string): Promise<boolean> {
-  if (isDconf(destination)) return writeDconf(destination, readFileSync(source, 'utf8'))
+  if (isDconf(destination)) return writeDconf(destination, useUnixCarriageReturn(readFileSync(source, 'utf8')))
   await mkdir(path.dirname(destination), { recursive: true })
-  const result = Result.trySafe(() => (isDconf(source) ? writeFileSync(destination, readDconf(source)) : copyFileSync(source, destination)))
+  if (isDconf(source)) {
+    const dump = Result.trySafe(() => readDconf(source))
+    if (!dump.ok) {
+      logger.error(dump.error)
+      return false
+    }
+    await writeAtomic(destination, dump.value)
+    return true
+  }
+  const result = Result.trySafe(() => copyFileSync(source, destination))
   if (result.ok) return true
   logger.error(result.error)
   return false

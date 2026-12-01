@@ -34,7 +34,7 @@ export type LoadOptions = {
 async function getDetails(filepath: string, options: LoadOptions): Promise<FileDetails> {
   const isDconfPath = isDconf(filepath)
   const rawContent = isDconfPath || existsSync(filepath) ? readText(filepath) : ''
-  const isExisting = isDconfPath ? rawContent !== '' : existsSync(filepath)
+  const isExisting = isDconfPath || existsSync(filepath)
   const content = rawContent.includes('\r') && !keepsCarriageReturn(filepath) ? useUnixCarriageReturn(rawContent) : rawContent
   if (options.canFixCarriageReturn && !isDconfPath && content !== rawContent)
     try {

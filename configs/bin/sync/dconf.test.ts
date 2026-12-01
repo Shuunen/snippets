@@ -1,4 +1,4 @@
-import { type DconfRunner, dconfCompareCommand, dconfFolder, dconfLocal, isDconf, replaceDconf } from './dconf'
+import { type DconfRunner, dconfCompareCommand, dconfFolder, dconfKeys, dconfLocal, isDconf, readDconf, replaceDconf } from './dconf'
 
 /**
  * A fake dconf that records every command and refuses the ones whose first word is listed
@@ -15,16 +15,20 @@ function fakeRunner(refused: string[] = []) {
 }
 
 describe('sync dconf', () => {
-  it('replaceDconf empties the folder before loading the new content', () => {
-    const { calls, run } = fakeRunner()
-    expect(replaceDconf('/a/', 'new', run)).toBe(true)
-    expect(calls).toStrictEqual(['dump /a/', 'reset -f /a/', 'load /a/ <new>'])
+  it('replaceDconf loads the new content then resets the keys it lacks', () => {
+    const calls: string[] = []
+    const run: DconfRunner = (args, input) => {
+      calls.push([...args, ...(input === undefined ? [] : [`<${input}>`])].join(' '))
+      return { isOk: true, stdout: args[0] === 'dump' ? '[/]\nkeep=1\ngone=2\n[sub]\nold=3' : '' }
+    }
+    expect(replaceDconf('/a/', '[/]\nkeep=1', run)).toBe(true)
+    expect(calls).toStrictEqual(['dump /a/', 'load /a/ <[/]\nkeep=1>', 'reset /a/gone', 'reset /a/sub/old'])
   })
 
-  it('replaceDconf loads the old content back when the new one is refused', () => {
+  it('replaceDconf changes nothing when the new content is refused', () => {
     const { calls, run } = fakeRunner(['load'])
     expect(replaceDconf('/a/', 'new', run)).toBe(false)
-    expect(calls).toStrictEqual(['dump /a/', 'reset -f /a/', 'load /a/ <new>', 'load /a/ <old>'])
+    expect(calls).toStrictEqual(['dump /a/', 'load /a/ <new>'])
   })
 
   it('replaceDconf touches nothing when the old content cannot be dumped', () => {
@@ -33,10 +37,22 @@ describe('sync dconf', () => {
     expect(calls).toStrictEqual(['dump /a/'])
   })
 
-  it('replaceDconf gives up when the folder cannot be emptied', () => {
-    const { calls, run } = fakeRunner(['reset'])
-    expect(replaceDconf('/a/', 'new', run)).toBe(false)
-    expect(calls).toStrictEqual(['dump /a/', 'reset -f /a/'])
+  it('readDconf throws when the dump fails instead of returning an empty folder', () => {
+    const { run } = fakeRunner(['dump'])
+    expect(() => readDconf('dconf:/a/', run)).toThrow('dconf dump failed')
+  })
+
+  it('readDconf returns the dump text', () => {
+    const { run } = fakeRunner()
+    expect(readDconf('dconf:/a/', run)).toBe('old')
+  })
+
+  it('dconfKeys ignores blank and comment lines', () => {
+    expect(dconfKeys('/a/', '# note\n\n[/]\nx=1')).toStrictEqual(['/a/x'])
+  })
+
+  it('dconfKeys lists full key paths, root section included', () => {
+    expect(dconfKeys('/a/', '[/]\nx=1\n[b]\ny=2')).toStrictEqual(['/a/x', '/a/b/y'])
   })
 
   it('dconfLocal builds a pseudo file path from a dconf folder', () => {
