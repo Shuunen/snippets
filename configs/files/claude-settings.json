@@ -47,7 +47,8 @@
       "mcp__claude-in-chrome__get_page_text",
       "mcp__claude-in-chrome__javascript_tool",
       "mcp__claude-in-chrome__tabs_context_mcp",
-      "mcp__claude-in-chrome__tabs_create_mcp"
+      "mcp__claude-in-chrome__tabs_create_mcp",
+      "ClaudeInChromeDomain(apps.tiime.fr)"
     ],
     "defaultMode": "auto"
   },

@@ -8,6 +8,7 @@ import type { Report, SyncFile } from './core/types'
 import { clearLastRender } from './merge/screen'
 import { createMergeSession, resolveFile } from './merge/session'
 import { detectPlatform, getConfigs } from './sync/catalog'
+import { dconfCompareCommand, isDconf } from './sync/dconf'
 import { backupPath, loadFiles } from './sync/files'
 import { copy, filename, normalizePathWithSlash } from './sync/paths'
 import { createReport, summarize } from './sync/report'
@@ -66,8 +67,10 @@ async function sync(file: SyncFile): Promise<void> {
     return
   }
   report.infos.push(`file should be sync manually : ${sides.local.filepath}`)
-  if (isPreview) report.suggestions.push(`merge ${relativeBackupPath}/${filename(sides.repo.filepath)} ${normalizePathWithSlash(sides.local.filepath, true)}`)
-  else report.suggestions.push(sides.local.filepath)
+  const backupFile = `${relativeBackupPath}/${filename(sides.repo.filepath)}`
+  if (!isPreview) report.suggestions.push(sides.local.filepath)
+  else if (isDconf(sides.local.filepath)) report.suggestions.push(dconfCompareCommand(backupFile, sides.local.filepath))
+  else report.suggestions.push(`merge ${backupFile} ${normalizePathWithSlash(sides.local.filepath, true)}`)
 }
 
 /**

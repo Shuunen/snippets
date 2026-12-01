@@ -1,10 +1,10 @@
 /* v8 ignore start */
 import { spawnSync } from 'node:child_process'
 import { once } from 'node:events'
-import { readFileSync } from 'node:fs'
 import { logger } from '../core/logger'
 import { type BySide, type Side, sides, type SyncFile } from '../core/types'
-import { writeAtomic } from '../sync/paths'
+import { isDconf } from '../sync/dconf'
+import { readText, writeAtomic } from '../sync/paths'
 import { applyChoices, type Block, computeBlocks, conflictsOf } from './blocks'
 import { waitForKeypressOrResize, withRawKeypresses } from './keypress'
 import { type BlockNavState, classifyBlockKey, initialNavState, isOverwritten, matchAction, type ParsedKey, stepBlockState } from './navigation'
@@ -44,7 +44,7 @@ function findExternalTool(session: MergeSession): string {
  * @returns each side's content
  */
 function readSides(file: SyncFile): BySide<string> {
-  return { local: readFileSync(file.sides.local.filepath, 'utf8'), repo: readFileSync(file.sides.repo.filepath, 'utf8') }
+  return { local: readText(file.sides.local.filepath), repo: readText(file.sides.repo.filepath) }
 }
 
 /**
@@ -116,6 +116,10 @@ function waitForRetryChoice(question: string): Promise<string> {
  */
 function handOffToExternalTool(file: SyncFile, session: MergeSession): 'external' | 'skipped' {
   const tool = findExternalTool(session)
+  if (isDconf(file.sides.local.filepath)) {
+    logger.warn(`${file.sides.local.filepath} lives in dconf, there is no file to open in an external merge tool`)
+    return 'skipped'
+  }
   clearLastRender()
   console.clear()
   if (!tool) {
@@ -128,6 +132,39 @@ function handOffToExternalTool(file: SyncFile, session: MergeSession): 'external
 }
 
 export type FileTask = { file: SyncFile; fileIndex: number; fileTotal: number }
+
+/**
+ * Write the merged content to both sides, then make the other side match what dconf actually holds
+ * @param file the merged file
+ * @param merged each side's merged content
+ * @returns 'resolved', or 'abort' if a write failed
+ */
+async function writeMerged(file: SyncFile, merged: BySide<string>): Promise<'abort' | 'resolved'> {
+  // written one side at a time (never Promise.all) so an interrupt between them can never leave
+  // one side updated and the other stale with no way to tell after the fact
+  // the dconf side goes first : if dconf refuses it, nothing else was written yet
+  const ordered = [...sides].toSorted((first, second) => Number(isDconf(file.sides[second].filepath)) - Number(isDconf(file.sides[first].filepath)))
+  try {
+    for (const side of ordered)
+      // oxlint-disable-next-line no-await-in-loop
+      await writeAtomic(file.sides[side].filepath, merged[side])
+  } catch (error: unknown) {
+    logger.error(error)
+    logger.error(`merge of ${file.sides.repo.filepath} failed, if a side was already written the two may differ now : run the sync again`)
+    return 'abort'
+  }
+  // dconf re-serializes what it loads (ordering, quoting), so the other side takes that exact text to stay comparable
+  const dconfSide = sides.find(side => isDconf(file.sides[side].filepath))
+  if (dconfSide)
+    try {
+      const dumped = readText(file.sides[dconfSide].filepath)
+      if (dumped !== merged[dconfSide]) await writeAtomic(file.sides[dconfSide === 'local' ? 'repo' : 'local'].filepath, dumped)
+    } catch (error: unknown) {
+      logger.error(error)
+      logger.warn(`${file.sides.repo.filepath} may differ from dconf in formatting only : run the sync again`)
+    }
+  return 'resolved'
+}
 
 /**
  * Run the block-by-block interactive merge for one file, or hand off to an external tool
@@ -143,12 +180,7 @@ async function runOneAttempt(task: FileTask, session: MergeSession): Promise<'ab
   if (outcome === 'abort') return 'abort'
   if (outcome === 'skip-file') return 'skipped'
   if (outcome === 'external') return handOffToExternalTool(file, session)
-  const merged = applyChoices(blocks, outcome)
-  // written one side at a time (never Promise.all) so an interrupt between them can never leave
-  // one side updated and the other stale with no way to tell after the fact
-  // oxlint-disable-next-line no-await-in-loop
-  for (const side of sides) await writeAtomic(file.sides[side].filepath, merged[side])
-  return 'resolved'
+  return writeMerged(file, applyChoices(blocks, outcome))
 }
 
 /**

@@ -11,6 +11,15 @@ pnpm cs --setup        # tell sync to create files if they does not exists
 pnpm cs --dry          # show what sync wants to do without modifying anything on the fs
 ```
 
+### dconf settings (Linux)
+
+GNOME keeps its settings in dconf, not in files. A config whose `local` is `dconfLocal('/org/gnome/mutter/')`
+is read with `dconf dump` and written with `dconf load`, so it goes through the same report and merge UI as
+any file, the backup being a plain INI file in `configs/files/`. Two things to know :
+
+- writing loads the backup first (so a refused backup changes nothing), then resets the keys that are in dconf but not in the backup. If a reset fails, the old content is loaded back and the keys only the backup brought are reset
+- there is no file to hand to an external merge tool, so `e` is skipped for these
+
 ### Interactive merge
 
 When a file exists on both sides but differs, `pnpm cs` opens a terminal merge UI: the
