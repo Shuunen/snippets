@@ -41,7 +41,7 @@ export function dconfFolder(filepath: string): string {
  * @example dconfCompareCommand('configs/files/gnome-mutter.dconf.ini', 'dconf:/org/gnome/mutter/') // 'diff configs/files/gnome-mutter.dconf.ini <(dconf dump /org/gnome/mutter/)'
  */
 export function dconfCompareCommand(backupFile: string, filepath: string): string {
-  return `diff ${backupFile} <(dconf dump ${dconfFolder(filepath)})`
+  return `diff '${backupFile}' <(dconf dump '${dconfFolder(filepath)}')`
 }
 
 /** runs one dconf command, the seam that lets tests replace the real binary */
@@ -94,11 +94,12 @@ export function dconfKeys(folder: string, dump: string): string[] {
  * Make a dconf folder hold exactly the given dump : the dump is loaded first (so a refused dump changes nothing),
  * then the keys the old content had and the dump lacks are reset
  * @param folder the dconf folder
- * @param content the dump to load
+ * @param rawContent the dump to load, windows line endings are fine
  * @param run runs one dconf command
  * @returns true if the folder now holds exactly the dump, false if dconf refused something
  */
-export function replaceDconf(folder: string, content: string, run: DconfRunner = runDconf): boolean {
+export function replaceDconf(folder: string, rawContent: string, run: DconfRunner = runDconf): boolean {
+  const content = rawContent.replaceAll('\r\n', '\n')
   const backup = run(['dump', folder])
   if (!backup.isOk || !run(['load', folder], content).isOk) return false
   const kept = new Set(dconfKeys(folder, content))

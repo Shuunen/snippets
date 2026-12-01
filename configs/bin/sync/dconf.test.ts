@@ -81,7 +81,7 @@ describe('sync dconf', () => {
   })
 
   it('dconfCompareCommand diffs the backup file against a dump of the dconf folder', () => {
-    expect(dconfCompareCommand('configs/files/mutter.ini', dconfLocal('/org/gnome/mutter/'))).toBe('diff configs/files/mutter.ini <(dconf dump /org/gnome/mutter/)')
+    expect(dconfCompareCommand('configs/files/mutter.ini', dconfLocal('/org/gnome/mutter/'))).toBe("diff 'configs/files/mutter.ini' <(dconf dump '/org/gnome/mutter/')")
   })
 
   it('isDconf recognizes a dconf pseudo file path', () => {

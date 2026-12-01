@@ -134,6 +134,39 @@ function handOffToExternalTool(file: SyncFile, session: MergeSession): 'external
 export type FileTask = { file: SyncFile; fileIndex: number; fileTotal: number }
 
 /**
+ * Write the merged content to both sides, then make the other side match what dconf actually holds
+ * @param file the merged file
+ * @param merged each side's merged content
+ * @returns 'resolved', or 'abort' if a write failed
+ */
+async function writeMerged(file: SyncFile, merged: BySide<string>): Promise<'abort' | 'resolved'> {
+  // written one side at a time (never Promise.all) so an interrupt between them can never leave
+  // one side updated and the other stale with no way to tell after the fact
+  // the dconf side goes first : if dconf refuses it, nothing else was written yet
+  const ordered = [...sides].toSorted((first, second) => Number(isDconf(file.sides[second].filepath)) - Number(isDconf(file.sides[first].filepath)))
+  try {
+    for (const side of ordered)
+      // oxlint-disable-next-line no-await-in-loop
+      await writeAtomic(file.sides[side].filepath, merged[side])
+  } catch (error: unknown) {
+    logger.error(error)
+    logger.error(`merge of ${file.sides.repo.filepath} failed, if a side was already written the two may differ now : run the sync again`)
+    return 'abort'
+  }
+  // dconf re-serializes what it loads (ordering, quoting), so the other side takes that exact text to stay comparable
+  const dconfSide = sides.find(side => isDconf(file.sides[side].filepath))
+  if (dconfSide)
+    try {
+      const dumped = readText(file.sides[dconfSide].filepath)
+      if (dumped !== merged[dconfSide]) await writeAtomic(file.sides[dconfSide === 'local' ? 'repo' : 'local'].filepath, dumped)
+    } catch (error: unknown) {
+      logger.error(error)
+      logger.warn(`${file.sides.repo.filepath} may differ from dconf in formatting only : run the sync again`)
+    }
+  return 'resolved'
+}
+
+/**
  * Run the block-by-block interactive merge for one file, or hand off to an external tool
  * @param task the file to merge (its content may be stale after a previous attempt)
  * @param session the run's shared state
@@ -147,30 +180,7 @@ async function runOneAttempt(task: FileTask, session: MergeSession): Promise<'ab
   if (outcome === 'abort') return 'abort'
   if (outcome === 'skip-file') return 'skipped'
   if (outcome === 'external') return handOffToExternalTool(file, session)
-  const merged = applyChoices(blocks, outcome)
-  // written one side at a time (never Promise.all) so an interrupt between them can never leave
-  // one side updated and the other stale with no way to tell after the fact
-  // the dconf side goes first : if dconf refuses it, nothing else was written yet
-  const ordered = [...sides].toSorted((first, second) => Number(isDconf(file.sides[second].filepath)) - Number(isDconf(file.sides[first].filepath)))
-  try {
-    for (const side of ordered)
-      // oxlint-disable-next-line no-await-in-loop
-      await writeAtomic(file.sides[side].filepath, merged[side])
-  } catch (error: unknown) {
-    logger.error(error)
-    logger.error(`${file.sides.repo.filepath} may be half merged : check which side was written before running the sync again`)
-    return 'abort'
-  }
-  // dconf re-serializes what it loads (ordering, quoting), so the other side takes that exact text to stay comparable
-  const dconfSide = sides.find(side => isDconf(file.sides[side].filepath))
-  if (dconfSide)
-    try {
-      const dumped = readText(file.sides[dconfSide].filepath)
-      if (dumped !== merged[dconfSide]) await writeAtomic(file.sides[dconfSide === 'local' ? 'repo' : 'local'].filepath, dumped)
-    } catch (error: unknown) {
-      logger.error(error)
-    }
-  return 'resolved'
+  return writeMerged(file, applyChoices(blocks, outcome))
 }
 
 /**

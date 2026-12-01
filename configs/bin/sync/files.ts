@@ -65,6 +65,22 @@ function filtersOf(config: Config): NoiseFilters {
 }
 
 /**
+ * Read the local side of a config. A dconf folder that cannot be dumped (no dconf, no session bus) is skipped, not mistaken for an empty one
+ * @param config the config
+ * @param options whether the file may be rewritten
+ * @returns the file details, undefined when a dconf folder was skipped
+ */
+async function getLocalDetails(config: Config, options: LoadOptions): Promise<FileDetails | undefined> {
+  try {
+    return await getDetails(config.local, options)
+  } catch (error: unknown) {
+    if (!isDconf(config.local)) throw error
+    logger.warn(`skipping ${config.local} : ${error instanceof Error ? error.message : String(error)}`)
+    return undefined
+  }
+}
+
+/**
  * Read both sides of every config off disk and work out which ones are already in sync
  * @param configs the configs to load
  * @param options whether files may be rewritten with unix line endings
@@ -74,13 +90,9 @@ export function loadFiles(configs: Config[], options: LoadOptions): Promise<Sync
   return Promise.all(
     configs.map(async config => {
       const filters = filtersOf(config)
-      const sides = await Promise.all([getDetails(config.local, options), getDetails(backupPathOf(config), options)]).catch((error: unknown) => {
-        // a dconf folder that cannot be dumped (no dconf, no session bus) is skipped, not mistaken for an empty one
-        if (!isDconf(config.local)) throw error
-        logger.warn(`skipping ${config.local} : ${error instanceof Error ? error.message : String(error)}`)
-      })
-      if (!sides) return undefined
-      const [local, repo] = sides
+      const repoDetails = getDetails(backupPathOf(config), options)
+      const [local, repo] = await Promise.all([getLocalDetails(config, options), repoDetails])
+      if (!local) return undefined
       const fileSides: BySide<FileDetails> = { local, repo }
       const contents: BySide<string> = { local: local.content, repo: repo.content }
       return { areEquals: conflictsOf(computeBlocks(contents, filters)).length === 0, filters, sides: fileSides }
