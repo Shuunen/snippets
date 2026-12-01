@@ -33,23 +33,65 @@ export function dconfFolder(filepath: string): string {
 }
 
 /**
+ * A shell command that shows how a backup file differs from its dconf folder, as there is no live file to give to `merge`
+ * @param backupFile the backup file path
+ * @param filepath the dconf pseudo file path
+ * @returns the command, to run in bash
+ * @example dconfCompareCommand('configs/files/gnome-mutter.dconf.ini', 'dconf:/org/gnome/mutter/') // 'diff configs/files/gnome-mutter.dconf.ini <(dconf dump /org/gnome/mutter/)'
+ */
+export function dconfCompareCommand(backupFile: string, filepath: string): string {
+  return `diff ${backupFile} <(dconf dump ${dconfFolder(filepath)})`
+}
+
+/** runs one dconf command, the seam that lets tests replace the real binary */
+export type DconfRunner = (args: string[], input?: string) => { isOk: boolean; stdout: string }
+
+/**
+ * Run the real dconf binary
+ * @param args the dconf arguments
+ * @param input the text sent on stdin, if any
+ * @returns whether dconf succeeded and what it printed
+ */
+/* v8 ignore next */
+const runDconf: DconfRunner = (args, input) => {
+  const result = spawnSync('dconf', args, { encoding: 'utf8', input })
+  return { isOk: result.status === 0, stdout: result.stdout ?? '' }
+}
+
+/**
  * Dump a dconf folder as text (INI format), an empty string if the folder holds nothing or dconf is missing
  * @param filepath the dconf pseudo file path
  * @returns the dump
  */
 /* v8 ignore next */
 export function readDconf(filepath: string): string {
-  const result = spawnSync('dconf', ['dump', dconfFolder(filepath)], { encoding: 'utf8' })
-  return result.status === 0 ? result.stdout : ''
+  const result = runDconf(['dump', dconfFolder(filepath)])
+  return result.isOk ? result.stdout : ''
 }
 
 /**
- * Load a text dump into a dconf folder, keys missing from the dump are left as they are
+ * Make a dconf folder hold exactly the given dump : it is emptied first, so keys missing from the dump are
+ * removed too. The previous content is dumped beforehand and loaded back if the new one is refused
+ * @param folder the dconf folder
+ * @param content the dump to load
+ * @param run runs one dconf command
+ * @returns true if the folder now holds exactly the dump, false if nothing changed or the old content was restored
+ */
+export function replaceDconf(folder: string, content: string, run: DconfRunner = runDconf): boolean {
+  const backup = run(['dump', folder])
+  if (!backup.isOk || !run(['reset', '-f', folder]).isOk) return false
+  if (run(['load', folder], content).isOk) return true
+  run(['load', folder], backup.stdout)
+  return false
+}
+
+/**
+ * Load a text dump into a dconf folder, making it identical to the dump
  * @param filepath the dconf pseudo file path
  * @param content the dump to load
  * @returns true if dconf accepted it
  */
 /* v8 ignore next */
 export function writeDconf(filepath: string, content: string): boolean {
-  return spawnSync('dconf', ['load', dconfFolder(filepath)], { encoding: 'utf8', input: content }).status === 0
+  return replaceDconf(dconfFolder(filepath), content)
 }
