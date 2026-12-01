@@ -116,12 +116,12 @@ function waitForRetryChoice(question: string): Promise<string> {
  */
 function handOffToExternalTool(file: SyncFile, session: MergeSession): 'external' | 'skipped' {
   const tool = findExternalTool(session)
-  clearLastRender()
-  console.clear()
   if (isDconf(file.sides.local.filepath)) {
     logger.warn(`${file.sides.local.filepath} lives in dconf, there is no file to open in an external merge tool`)
     return 'skipped'
   }
+  clearLastRender()
+  console.clear()
   if (!tool) {
     logger.warn(`no external merge tool found on this machine (looked for: ${externalTools.join(', ')})`)
     return 'skipped'
@@ -158,7 +158,8 @@ async function runOneAttempt(task: FileTask, session: MergeSession): Promise<'ab
       await writeAtomic(file.sides[side].filepath, merged[side])
   } catch (error: unknown) {
     logger.error(error)
-    return 'skipped'
+    logger.error(`${file.sides.repo.filepath} may be half merged : check which side was written before running the sync again`)
+    return 'abort'
   }
   // dconf re-serializes what it loads (ordering, quoting), so the other side takes that exact text to stay comparable
   const dconfSide = sides.find(side => isDconf(file.sides[side].filepath))

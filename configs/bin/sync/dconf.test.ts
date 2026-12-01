@@ -60,6 +60,10 @@ describe('sync dconf', () => {
     expect(readDconf('dconf:/a/', run)).toBe('old')
   })
 
+  it('dconfKeys reads windows line endings', () => {
+    expect(dconfKeys('/a/', '[b]\r\ny=2\r\n')).toStrictEqual(['/a/b/y'])
+  })
+
   it('dconfKeys ignores blank and comment lines', () => {
     expect(dconfKeys('/a/', '# note\n\n[/]\nx=1')).toStrictEqual(['/a/x'])
   })

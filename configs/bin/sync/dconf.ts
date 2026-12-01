@@ -82,7 +82,7 @@ export function readDconf(filepath: string, run: DconfRunner = runDconf): string
 export function dconfKeys(folder: string, dump: string): string[] {
   const keys: string[] = []
   let section = ''
-  for (const line of dump.split('\n')) {
+  for (const line of dump.split(/\r?\n/u)) {
     const header = /^\[(?<name>.*)\]$/u.exec(line)?.groups?.name
     if (header !== undefined) section = header === '/' ? '' : `${header}/`
     else if (/^[\w-]+=/u.test(line)) keys.push(`${folder}${section}${line.slice(0, line.indexOf('='))}`)
