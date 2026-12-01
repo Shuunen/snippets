@@ -28,6 +28,16 @@ describe('sync dconf', () => {
     expect(calls).toStrictEqual(['dump /a/', 'load /a/ <[/]\nnew=1\nsame=1>', 'reset /a/gone', 'load /a/ <[/]\ngone=2\nsame=1>', 'reset /a/new'])
   })
 
+  it('replaceDconf still returns false when the rollback load fails too', () => {
+    let loads = 0
+    const run: DconfRunner = args => {
+      if (args[0] === 'load') loads += 1
+      return { isOk: args[0] === 'dump' || (args[0] === 'load' && loads === 1), stdout: args[0] === 'dump' ? '[/]\ngone=2' : '' }
+    }
+    expect(replaceDconf('/a/', '[/]\nnew=1', run)).toBe(false)
+    expect(loads).toBe(2)
+  })
+
   it('replaceDconf changes nothing when the new content is refused', () => {
     const { calls, run } = fakeRunner(['load'])
     expect(replaceDconf('/a/', 'new', run)).toBe(false)

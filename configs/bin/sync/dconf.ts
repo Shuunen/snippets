@@ -1,4 +1,5 @@
 import { spawnSync } from 'node:child_process'
+import { logger } from '../core/logger'
 
 /** what a "local file path" starts with when it points into the dconf database instead of the disk */
 const prefix = 'dconf:'
@@ -84,7 +85,7 @@ export function dconfKeys(folder: string, dump: string): string[] {
   for (const line of dump.split('\n')) {
     const header = /^\[(?<name>.*)\]$/u.exec(line)?.groups?.name
     if (header !== undefined) section = header === '/' ? '' : `${header}/`
-    else if (line.includes('=') && !line.startsWith('#')) keys.push(`${folder}${section}${line.slice(0, line.indexOf('='))}`)
+    else if (/^[\w-]+=/u.test(line)) keys.push(`${folder}${section}${line.slice(0, line.indexOf('='))}`)
   }
   return keys
 }
@@ -106,7 +107,7 @@ export function replaceDconf(folder: string, content: string, run: DconfRunner =
     .every(key => run(['reset', key]).isOk)
   if (isCleaned) return true
   // a reset failed halfway : put the old content back, and drop the keys only the new content brought
-  run(['load', folder], backup.stdout)
+  if (!run(['load', folder], backup.stdout).isOk) logger.error(`dconf ${folder} is left half-changed : the old content could not be loaded back`)
   const previous = new Set(dconfKeys(folder, backup.stdout))
   for (const key of kept) if (!previous.has(key)) run(['reset', key])
   return false

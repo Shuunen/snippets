@@ -76,6 +76,7 @@ export function loadFiles(configs: Config[], options: LoadOptions): Promise<Sync
       const filters = filtersOf(config)
       const sides = await Promise.all([getDetails(config.local, options), getDetails(backupPathOf(config), options)]).catch((error: unknown) => {
         // a dconf folder that cannot be dumped (no dconf, no session bus) is skipped, not mistaken for an empty one
+        if (!isDconf(config.local)) throw error
         logger.warn(`skipping ${config.local} : ${error instanceof Error ? error.message : String(error)}`)
       })
       if (!sides) return undefined

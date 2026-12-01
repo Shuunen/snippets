@@ -62,9 +62,13 @@ export function normalizePathWithSlash(filepath: string, shouldUseTilde = false,
 export async function copy(source: string, destination: string): Promise<boolean> {
   if (isDconf(destination)) {
     const backup = Result.trySafe(() => readFileSync(source, 'utf8'))
-    if (backup.ok) return writeDconf(destination, useUnixCarriageReturn(backup.value))
-    logger.error(backup.error)
-    return false
+    if (!backup.ok) {
+      logger.error(backup.error)
+      return false
+    }
+    const isLoaded = writeDconf(destination, useUnixCarriageReturn(backup.value))
+    if (!isLoaded) logger.error(`dconf refused to load ${source} into ${destination}`)
+    return isLoaded
   }
   await mkdir(path.dirname(destination), { recursive: true })
   if (isDconf(source)) {

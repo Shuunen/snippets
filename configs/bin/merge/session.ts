@@ -150,8 +150,16 @@ async function runOneAttempt(task: FileTask, session: MergeSession): Promise<'ab
   const merged = applyChoices(blocks, outcome)
   // written one side at a time (never Promise.all) so an interrupt between them can never leave
   // one side updated and the other stale with no way to tell after the fact
-  // oxlint-disable-next-line no-await-in-loop
-  for (const side of sides) await writeAtomic(file.sides[side].filepath, merged[side])
+  // the dconf side goes first : if dconf refuses it, nothing else was written yet
+  const ordered = [...sides].toSorted((first, second) => Number(isDconf(file.sides[second].filepath)) - Number(isDconf(file.sides[first].filepath)))
+  try {
+    for (const side of ordered)
+      // oxlint-disable-next-line no-await-in-loop
+      await writeAtomic(file.sides[side].filepath, merged[side])
+  } catch (error: unknown) {
+    logger.error(error)
+    return 'skipped'
+  }
   // dconf re-serializes what it loads (ordering, quoting), so the other side takes that exact text to stay comparable
   const dconfSide = sides.find(side => isDconf(file.sides[side].filepath))
   if (dconfSide)
