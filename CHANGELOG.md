@@ -4,6 +4,10 @@ All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
 
+### Added
+
+- thunar actions backup: "Extraire l'archive" and "Créer une archive 7z" with a zenity progress bar, remaining time, cancel support and nested `.tar.gz` handling
+
 ### Changed
 
 - vscode settings backup: markdown files open in the preview editor
