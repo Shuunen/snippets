@@ -8,7 +8,13 @@
   },
   "permissions": {
     "allow": [
-      "mcp__claude-in-chrome__tabs_context_mcp",
+      "Bash(rtk grep *)",
+      "ClaudeInChromeDomain(1337x.to)",
+      "ClaudeInChromeDomain(boardgamegeek.com)",
+      "ClaudeInChromeDomain(iconscout.com)",
+      "ClaudeInChromeDomain(knaben.org)",
+      "ClaudeInChromeDomain(latinafy.com)",
+      "ClaudeInChromeDomain(lemon.seedhost.eu)",
       "ClaudeInChromeDomain(localhost:4200)",
       "ClaudeInChromeDomain(localhost:5101)",
       "ClaudeInChromeDomain(localhost:5103)",
@@ -17,6 +23,7 @@
       "ClaudeInChromeDomain(localhost:5106)",
       "ClaudeInChromeDomain(localhost:5108)",
       "ClaudeInChromeDomain(localhost:5109)",
+      "ClaudeInChromeDomain(localhost:5110)",
       "ClaudeInChromeDomain(localhost:5111)",
       "ClaudeInChromeDomain(localhost:5173)",
       "ClaudeInChromeDomain(localhost:5177)",
@@ -24,19 +31,23 @@
       "ClaudeInChromeDomain(localhost:5199)",
       "ClaudeInChromeDomain(localhost:5273)",
       "ClaudeInChromeDomain(localhost:8085)",
-      "ClaudeInChromeDomain(www.amazon.fr)",
-      "mcp__claude-in-chrome__browser_batch",
-      "mcp__claude-in-chrome__tabs_create_mcp",
-      "ClaudeInChromeDomain(iconscout.com)",
-      "Bash(rtk grep *)",
-      "ClaudeInChromeDomain(lemon.seedhost.eu)",
-      "mcp__claude-in-chrome__javascript_tool",
-      "ClaudeInChromeDomain(www.yggreborn.org)",
-      "ClaudeInChromeDomain(1337x.to)",
       "ClaudeInChromeDomain(rutracker.org)",
-      "ClaudeInChromeDomain(localhost:5110)",
       "ClaudeInChromeDomain(stuff-finder.netlify.app)",
-      "ClaudeInChromeDomain(www.temu.com)"
+      "ClaudeInChromeDomain(unexplainedsightings.com)",
+      "ClaudeInChromeDomain(warmashop.com)",
+      "ClaudeInChromeDomain(www.amazon.fr)",
+      "ClaudeInChromeDomain(www.gainexpress.com)",
+      "ClaudeInChromeDomain(www.omenaintl.com)",
+      "ClaudeInChromeDomain(www.radioworld.co.uk)",
+      "ClaudeInChromeDomain(www.startech.com)",
+      "ClaudeInChromeDomain(www.sunsky-online.com)",
+      "ClaudeInChromeDomain(www.temu.com)",
+      "ClaudeInChromeDomain(www.yggreborn.org)",
+      "mcp__claude-in-chrome__browser_batch",
+      "mcp__claude-in-chrome__get_page_text",
+      "mcp__claude-in-chrome__javascript_tool",
+      "mcp__claude-in-chrome__tabs_context_mcp",
+      "mcp__claude-in-chrome__tabs_create_mcp"
     ],
     "defaultMode": "auto"
   },
@@ -206,7 +217,6 @@
     "command": "'/home/rominou/.local/share/coucou/bin/coucou-hook' --statusline"
   },
   "enabledPlugins": {
-    "convex@claude-plugins-official": true,
     "headroom@headroom-marketplace": false,
     "ponytail@ponytail": false,
     "brag@brag": true,
@@ -247,12 +257,13 @@
       }
     }
   },
+  "language": "french",
   "effortLevel": "medium",
   "awaySummaryEnabled": false,
   "tui": "fullscreen",
   "voice": {
-    "enabled": false,
-    "mode": "hold"
+    "enabled": true,
+    "mode": "tap"
   },
   "skipDangerousModePermissionPrompt": true,
   "remoteControlAtStartup": true,
@@ -286,5 +297,5 @@
       "**Org-specific CLIs**: None configured"
     ]
   },
-  "voiceEnabled": false
+  "voiceEnabled": true
 }
