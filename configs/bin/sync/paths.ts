@@ -1,5 +1,5 @@
 import { copyFileSync } from 'node:fs'
-import { mkdir, rename, writeFile } from 'node:fs/promises'
+import { chmod, mkdir, rename, stat, writeFile } from 'node:fs/promises'
 import path from 'node:path'
 import { Result } from 'shuutils'
 import { logger } from '../core/logger'
@@ -59,7 +59,7 @@ export async function copy(source: string, destination: string): Promise<boolean
 /**
  * Write content to a file without ever leaving it truncated : write to a sibling temp file first,
  * then atomically rename it into place, so a crash or interrupt mid-write can only ever leave the
- * previous, complete content behind
+ * previous, complete content behind. The permissions of an existing file (like its executable bit) are kept
  * @param filepath the destination file
  * @param content the content to write
  */
@@ -67,5 +67,7 @@ export async function copy(source: string, destination: string): Promise<boolean
 export async function writeAtomic(filepath: string, content: string): Promise<void> {
   const tempPath = `${filepath}.tmp-${process.pid}`
   await writeFile(tempPath, content)
+  const previous = await stat(filepath).catch(() => undefined)
+  if (previous) await chmod(tempPath, previous.mode)
   await rename(tempPath, filepath)
 }
