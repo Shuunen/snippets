@@ -1,5 +1,6 @@
 /* v8 ignore start */
 import type { Config } from '../core/types'
+import { dconfLocal } from './dconf'
 
 export type Platform = {
   /** where this platform keeps application settings */ appData: string
@@ -109,6 +110,8 @@ function linuxConfigs(platform: Platform): Config[] {
     { local: `${applications}/repo-check.desktop`, removeLinesMatching: [/^(?:Icon|StartupWMClass)=/u] },
     { local: `${home}/.local/share/kio/servicemenus/take-screenshot.desktop` },
     { local: `${home}/.config/monitors.xml`, renameTo: 'linux-monitors.xml' },
+    // gnome settings live in dconf, not in a file : the VRR (g-sync) switch is in there
+    { local: dconfLocal('/org/gnome/mutter/'), renameTo: 'gnome-mutter.dconf.ini' },
     { local: `${home}/.config/xfce4/helpers.rc`, renameTo: 'xfce4-helpers.rc' },
     { local: `${home}/.config/Thunar/uca.xml`, renameTo: 'thunar-user-actions.xml' },
     { local: `${home}/.local/bin/copy-path`, renameTo: 'thunar-copy-path.sh' },

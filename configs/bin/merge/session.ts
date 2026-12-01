@@ -1,10 +1,10 @@
 /* v8 ignore start */
 import { spawnSync } from 'node:child_process'
 import { once } from 'node:events'
-import { readFileSync } from 'node:fs'
 import { logger } from '../core/logger'
 import { type BySide, type Side, sides, type SyncFile } from '../core/types'
-import { writeAtomic } from '../sync/paths'
+import { isDconf } from '../sync/dconf'
+import { readText, writeAtomic } from '../sync/paths'
 import { applyChoices, type Block, computeBlocks, conflictsOf } from './blocks'
 import { waitForKeypressOrResize, withRawKeypresses } from './keypress'
 import { type BlockNavState, classifyBlockKey, initialNavState, isOverwritten, matchAction, type ParsedKey, stepBlockState } from './navigation'
@@ -44,7 +44,7 @@ function findExternalTool(session: MergeSession): string {
  * @returns each side's content
  */
 function readSides(file: SyncFile): BySide<string> {
-  return { local: readFileSync(file.sides.local.filepath, 'utf8'), repo: readFileSync(file.sides.repo.filepath, 'utf8') }
+  return { local: readText(file.sides.local.filepath), repo: readText(file.sides.repo.filepath) }
 }
 
 /**
@@ -118,6 +118,10 @@ function handOffToExternalTool(file: SyncFile, session: MergeSession): 'external
   const tool = findExternalTool(session)
   clearLastRender()
   console.clear()
+  if (isDconf(file.sides.local.filepath)) {
+    logger.warn(`${file.sides.local.filepath} lives in dconf, there is no file to open in an external merge tool`)
+    return 'skipped'
+  }
   if (!tool) {
     logger.warn(`no external merge tool found on this machine (looked for: ${externalTools.join(', ')})`)
     return 'skipped'

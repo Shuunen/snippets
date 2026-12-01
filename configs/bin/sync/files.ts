@@ -1,10 +1,11 @@
 /* v8 ignore start */
-import { existsSync, readFileSync, statSync } from 'node:fs'
+import { existsSync, statSync } from 'node:fs'
 import path from 'node:path'
 import { logger } from '../core/logger'
 import type { BySide, Config, FileDetails, NoiseFilters, SyncFile } from '../core/types'
 import { computeBlocks, conflictsOf } from '../merge/blocks'
-import { filename, useUnixCarriageReturn, writeAtomic } from './paths'
+import { isDconf } from './dconf'
+import { filename, readText, useUnixCarriageReturn, writeAtomic } from './paths'
 
 /** where this repo keeps its backup copies */
 export const backupPath = path.join(import.meta.dirname, '..', '..', 'files')
@@ -31,16 +32,17 @@ export type LoadOptions = {
  * @returns the file details
  */
 async function getDetails(filepath: string, options: LoadOptions): Promise<FileDetails> {
-  const isExisting = existsSync(filepath)
-  const rawContent = isExisting ? readFileSync(filepath, 'utf8') : ''
+  const isDconfPath = isDconf(filepath)
+  const rawContent = isDconfPath || existsSync(filepath) ? readText(filepath) : ''
+  const isExisting = isDconfPath ? rawContent !== '' : existsSync(filepath)
   const content = rawContent.includes('\r') && !keepsCarriageReturn(filepath) ? useUnixCarriageReturn(rawContent) : rawContent
-  if (options.canFixCarriageReturn && content !== rawContent)
+  if (options.canFixCarriageReturn && !isDconfPath && content !== rawContent)
     try {
       await writeAtomic(filepath, content)
     } catch (error: unknown) {
       logger.error(error)
     }
-  return { content, filepath, isExisting, modifiedAt: isExisting ? statSync(filepath).mtime : undefined }
+  return { content, filepath, isExisting, modifiedAt: isExisting && !isDconfPath ? statSync(filepath).mtime : undefined }
 }
 
 /**

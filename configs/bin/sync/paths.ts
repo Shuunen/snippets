@@ -1,9 +1,20 @@
-import { copyFileSync } from 'node:fs'
+import { copyFileSync, readFileSync, writeFileSync } from 'node:fs'
 import { chmod, mkdir, rename, stat, writeFile } from 'node:fs/promises'
 import path from 'node:path'
 import { Result } from 'shuutils'
 import { logger } from '../core/logger'
 import { homeDir } from './catalog'
+import { isDconf, readDconf, writeDconf } from './dconf'
+
+/**
+ * Read a local text file, or dump a dconf folder when the path is a dconf pseudo path
+ * @param filepath the file path
+ * @returns the text content
+ */
+/* v8 ignore next */
+export function readText(filepath: string): string {
+  return isDconf(filepath) ? readDconf(filepath) : readFileSync(filepath, 'utf8')
+}
 
 const regexes = {
   carriageReturn: /\r\n/gu,
@@ -49,8 +60,9 @@ export function normalizePathWithSlash(filepath: string, shouldUseTilde = false,
  */
 /* v8 ignore next */
 export async function copy(source: string, destination: string): Promise<boolean> {
+  if (isDconf(destination)) return writeDconf(destination, readFileSync(source, 'utf8'))
   await mkdir(path.dirname(destination), { recursive: true })
-  const result = Result.trySafe(() => copyFileSync(source, destination))
+  const result = Result.trySafe(() => (isDconf(source) ? writeFileSync(destination, readDconf(source)) : copyFileSync(source, destination)))
   if (result.ok) return true
   logger.error(result.error)
   return false
@@ -65,6 +77,10 @@ export async function copy(source: string, destination: string): Promise<boolean
  */
 /* v8 ignore next */
 export async function writeAtomic(filepath: string, content: string): Promise<void> {
+  if (isDconf(filepath)) {
+    if (!writeDconf(filepath, content)) throw new Error(`dconf refused to load ${filepath}`)
+    return
+  }
   const tempPath = `${filepath}.tmp-${process.pid}`
   await writeFile(tempPath, content)
   const previous = await stat(filepath).catch(() => undefined)
