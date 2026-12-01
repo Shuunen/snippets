@@ -101,9 +101,15 @@ export function replaceDconf(folder: string, content: string, run: DconfRunner =
   const backup = run(['dump', folder])
   if (!backup.isOk || !run(['load', folder], content).isOk) return false
   const kept = new Set(dconfKeys(folder, content))
-  return dconfKeys(folder, backup.stdout)
+  const isCleaned = dconfKeys(folder, backup.stdout)
     .filter(key => !kept.has(key))
     .every(key => run(['reset', key]).isOk)
+  if (isCleaned) return true
+  // a reset failed halfway : put the old content back, and drop the keys only the new content brought
+  run(['load', folder], backup.stdout)
+  const previous = new Set(dconfKeys(folder, backup.stdout))
+  for (const key of kept) if (!previous.has(key)) run(['reset', key])
+  return false
 }
 
 /**

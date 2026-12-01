@@ -17,7 +17,7 @@ GNOME keeps its settings in dconf, not in files. A config whose `local` is `dcon
 is read with `dconf dump` and written with `dconf load`, so it goes through the same report and merge UI as
 any file, the backup being a plain INI file in `configs/files/`. Two things to know :
 
-- writing empties the dconf folder first (`dconf reset -f`), so a key that is in dconf but not in the backup is removed too. The old content is dumped beforehand and loaded back if dconf refuses the new one
+- writing loads the backup first (so a refused backup changes nothing), then resets the keys that are in dconf but not in the backup. If a reset fails, the old content is loaded back and the keys only the backup brought are reset
 - there is no file to hand to an external merge tool, so `e` is skipped for these
 
 ### Interactive merge

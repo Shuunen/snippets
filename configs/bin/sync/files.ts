@@ -34,7 +34,7 @@ export type LoadOptions = {
 async function getDetails(filepath: string, options: LoadOptions): Promise<FileDetails> {
   const isDconfPath = isDconf(filepath)
   const rawContent = isDconfPath || existsSync(filepath) ? readText(filepath) : ''
-  const isExisting = isDconfPath || existsSync(filepath)
+  const isExisting = isDconfPath ? rawContent !== '' : existsSync(filepath)
   const content = rawContent.includes('\r') && !keepsCarriageReturn(filepath) ? useUnixCarriageReturn(rawContent) : rawContent
   if (options.canFixCarriageReturn && !isDconfPath && content !== rawContent)
     try {
@@ -74,10 +74,15 @@ export function loadFiles(configs: Config[], options: LoadOptions): Promise<Sync
   return Promise.all(
     configs.map(async config => {
       const filters = filtersOf(config)
-      const [local, repo] = await Promise.all([getDetails(config.local, options), getDetails(backupPathOf(config), options)])
+      const sides = await Promise.all([getDetails(config.local, options), getDetails(backupPathOf(config), options)]).catch((error: unknown) => {
+        // a dconf folder that cannot be dumped (no dconf, no session bus) is skipped, not mistaken for an empty one
+        logger.warn(`skipping ${config.local} : ${error instanceof Error ? error.message : String(error)}`)
+      })
+      if (!sides) return undefined
+      const [local, repo] = sides
       const fileSides: BySide<FileDetails> = { local, repo }
       const contents: BySide<string> = { local: local.content, repo: repo.content }
       return { areEquals: conflictsOf(computeBlocks(contents, filters)).length === 0, filters, sides: fileSides }
     }),
-  )
+  ).then(files => files.filter(file => file !== undefined))
 }

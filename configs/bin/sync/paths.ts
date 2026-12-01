@@ -60,7 +60,12 @@ export function normalizePathWithSlash(filepath: string, shouldUseTilde = false,
  */
 /* v8 ignore next */
 export async function copy(source: string, destination: string): Promise<boolean> {
-  if (isDconf(destination)) return writeDconf(destination, useUnixCarriageReturn(readFileSync(source, 'utf8')))
+  if (isDconf(destination)) {
+    const backup = Result.trySafe(() => readFileSync(source, 'utf8'))
+    if (backup.ok) return writeDconf(destination, useUnixCarriageReturn(backup.value))
+    logger.error(backup.error)
+    return false
+  }
   await mkdir(path.dirname(destination), { recursive: true })
   if (isDconf(source)) {
     const dump = Result.trySafe(() => readDconf(source))

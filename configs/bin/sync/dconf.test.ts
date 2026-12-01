@@ -3,26 +3,29 @@ import { type DconfRunner, dconfCompareCommand, dconfFolder, dconfKeys, dconfLoc
 /**
  * A fake dconf that records every command and refuses the ones whose first word is listed
  * @param refused the commands to refuse
+ * @param dump what `dconf dump` prints
  * @returns the runner and the commands it received
  */
-function fakeRunner(refused: string[] = []) {
+function fakeRunner(refused: string[] = [], dump = 'old') {
   const calls: string[] = []
   const run: DconfRunner = (args, input) => {
     calls.push([...args, ...(input === undefined ? [] : [`<${input}>`])].join(' '))
-    return { isOk: !refused.includes(args[0] ?? ''), stdout: args[0] === 'dump' ? 'old' : '' }
+    return { isOk: !refused.includes(args[0] ?? ''), stdout: args[0] === 'dump' ? dump : '' }
   }
   return { calls, run }
 }
 
 describe('sync dconf', () => {
   it('replaceDconf loads the new content then resets the keys it lacks', () => {
-    const calls: string[] = []
-    const run: DconfRunner = (args, input) => {
-      calls.push([...args, ...(input === undefined ? [] : [`<${input}>`])].join(' '))
-      return { isOk: true, stdout: args[0] === 'dump' ? '[/]\nkeep=1\ngone=2\n[sub]\nold=3' : '' }
-    }
+    const { calls, run } = fakeRunner([], '[/]\nkeep=1\ngone=2\n[sub]\nold=3')
     expect(replaceDconf('/a/', '[/]\nkeep=1', run)).toBe(true)
     expect(calls).toStrictEqual(['dump /a/', 'load /a/ <[/]\nkeep=1>', 'reset /a/gone', 'reset /a/sub/old'])
+  })
+
+  it('replaceDconf loads the old content back when a reset fails', () => {
+    const { calls, run } = fakeRunner(['reset'], '[/]\ngone=2\nsame=1')
+    expect(replaceDconf('/a/', '[/]\nnew=1\nsame=1', run)).toBe(false)
+    expect(calls).toStrictEqual(['dump /a/', 'load /a/ <[/]\nnew=1\nsame=1>', 'reset /a/gone', 'load /a/ <[/]\ngone=2\nsame=1>', 'reset /a/new'])
   })
 
   it('replaceDconf changes nothing when the new content is refused', () => {

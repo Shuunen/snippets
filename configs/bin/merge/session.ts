@@ -154,10 +154,13 @@ async function runOneAttempt(task: FileTask, session: MergeSession): Promise<'ab
   for (const side of sides) await writeAtomic(file.sides[side].filepath, merged[side])
   // dconf re-serializes what it loads (ordering, quoting), so the other side takes that exact text to stay comparable
   const dconfSide = sides.find(side => isDconf(file.sides[side].filepath))
-  if (dconfSide) {
-    const dumped = readText(file.sides[dconfSide].filepath)
-    if (dumped !== merged[dconfSide]) await writeAtomic(file.sides[dconfSide === 'local' ? 'repo' : 'local'].filepath, dumped)
-  }
+  if (dconfSide)
+    try {
+      const dumped = readText(file.sides[dconfSide].filepath)
+      if (dumped !== merged[dconfSide]) await writeAtomic(file.sides[dconfSide === 'local' ? 'repo' : 'local'].filepath, dumped)
+    } catch (error: unknown) {
+      logger.error(error)
+    }
   return 'resolved'
 }
 
