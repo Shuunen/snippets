@@ -118,6 +118,7 @@ function linuxConfigs(platform: Platform): Config[] {
     { local: `${home}/.local/bin/extract-progress`, renameTo: 'thunar-extract-progress.sh' },
     { local: `${home}/.local/bin/create-archive-progress`, renameTo: 'thunar-create-archive-progress.sh' },
     { local: `${home}/.local/bin/repo-check-launch`, renameTo: 'repo-check-launch.sh' },
+    { local: `${home}/.local/bin/zenity-askpass`, renameTo: 'zenity-askpass.sh' },
     // { local: `${home}/.local/share/nautilus/scripts/Shrink all pdf` },
     // { local: `${home}/.local/share/nautilus/scripts/Take screenshot` },
     { local: `${home}/.config/espanso/config/default.yml`, renameTo: 'espanso-config.yml' },
