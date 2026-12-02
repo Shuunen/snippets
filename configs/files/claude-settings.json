@@ -218,9 +218,6 @@
     "command": "'/home/rominou/.local/share/coucou/bin/coucou-hook' --statusline"
   },
   "enabledPlugins": {
-    "headroom@headroom-marketplace": false,
-    "ponytail@ponytail": false,
-    "brag@brag": true,
     "cc-plugin-you-should-know@builtin": false,
     "cc-plugin-telemetry@builtin": false,
     "i-have-adhd@i-have-adhd": true,

@@ -20,7 +20,7 @@ Open two NEW tabs (one shop, one stuff-finder; never reuse the user's tabs), at 
 
 ## The plan: 3 batches, about 4 calls in all
 
-Every tool call is a round trip and round trips are most of the runtime, so work in `browser_batch` (its actions run in order in one call). A measured run of the old 35-call flow took 95-105 s, the 8-call flow 58-63 s.
+Every tool call is a round trip and round trips are most of the runtime, so work in `browser_batch` (its actions run in order in one call).
 
 1. **Batch 1, research.** In the shop tab: `navigate` to the product URL, then the extraction script of step 1. Nothing for stuff-finder yet.
 2. **Batch 2, similar items.** In the stuff-finder tab, for 2 keywords chosen from the extracted title: `navigate` `/search/<keyword>` then the search script of step 2. This also reveals a missing setup (path `/settings`).
