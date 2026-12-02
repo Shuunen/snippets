@@ -192,12 +192,22 @@ or rebase, per the repo's allowed methods). Then merge with the chosen approach
 ## Phase 9 — After merge
 
 First, go back to the default branch locally: `git switch <default>` (`main` / `master`)
-and `git pull --ff-only`. Then clean up useless branches: list local branches
+and `git pull --ff-only`, then `git fetch --prune` so the remote-tracking refs of deleted
+branches (the merged PR branch, closed Renovate branches) disappear. Then clean up useless branches: list local branches
 (`git branch -vv`) and delete the ones that are merged, or whose remote is gone
 (squash-merged branches are not seen as merged by `git branch --merged`, so also check
 `[gone]` upstreams and whether their PR is merged/closed). Never delete a branch with
 unmerged, unpushed work or an open PR — list those and ask instead.
 
+**Backup branches** (`backup/*`, created before a history rewrite): once the run went well
+(verification green, PR merged, CI green), delete them without asking
+(`git branch -D backup/<name>`), after one check that `git diff <default> backup/<name>`
+shows nothing that is not already merged. If that diff has real unmerged content, list the
+branch and ask instead. Finish with `git fetch --prune` and `git branch -a` to confirm
+nothing stale is left.
 Then list the other open dependency-related PRs (Renovate / Dependabot,
 via `gh pr list`). Offer, in one question, to close the ones now superseded, with a short
-comment saying why. Never close without confirmation.
+comment saying why. Never close without confirmation. When closing a PR this way, always
+delete its branch too (`gh pr close <n> --delete-branch --comment "..."`, or
+`git push origin --delete <branch>` if already closed), then `git fetch --prune`: a closed
+PR's branch is never wanted.

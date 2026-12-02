@@ -28,3 +28,26 @@ CLAUDE_SUDO_REASON="<la commande exacte, lisible>" SUDO_ASKPASS=$HOME/.local/bin
 - Ne jamais demander le mot de passe dans la conversation, ne jamais utiliser `sudo -S`, ne jamais le stocker.
 - Pour enchaîner plusieurs commandes root, un seul `sudo -A sh -c '...'` (une seule fenêtre).
 - Pas de règle `NOPASSWD` dans sudoers sans demande explicite.
+
+# Branches de backup
+
+Si je crée une branche `backup/*` avant de réécrire un historique git, je la supprime moi-même (`git branch -D`) dès que le travail est terminé et vérifié, sans attendre qu'on me le demande, après avoir vérifié qu'elle ne contient rien de non fusionné. Je lance aussi `git fetch --prune` en fin de travail pour nettoyer les références distantes périmées.
+
+# Fermeture de PR
+
+Quand je ferme une PR (Renovate, obsolète, remplacée...), je supprime aussi sa branche associée (`gh pr close <n> --delete-branch`, ou `git push origin --delete <branche>` si elle est déjà fermée), puis je lance `git fetch --prune`.
+
+# Scope and safety
+
+- Ne jamais cliquer Save/Submit sur un formulaire : pré-remplir seulement, sauf demande explicite.
+- Ne modifier que les fichiers cités dans la demande (ex. « turbo.json » ne veut pas dire toucher à `package.json`).
+
+# Verification
+
+- Avant chaque commit ou push, lancer `pnpm check` : il doit passer (formatage, couverture 100 %, e2e).
+- Pour tout changement UI, CSS ou userscript, vérifier le résultat dans Chrome (claude-in-chrome) avant de dire que c'est terminé, y compris les états hover et disabled.
+- Si quelque chose n'a pas pu être vérifié (comportement runtime, vrai téléchargement, zenity, annulation), le dire explicitement.
+
+# Review/fix loops
+
+Quand je demande de « review et fixer jusqu'à ce que ce soit propre » : corriger tous les findings bloquants et importants, 3 passes maximum. S'il ne reste que des nits, les lister et demander avant de continuer. Les changements de config intentionnels (ex. `claude-settings.json`) sont hors périmètre sauf indication contraire.
