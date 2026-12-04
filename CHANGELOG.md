@@ -6,6 +6,7 @@ All notable changes to this project will be documented in this file.
 
 ### Added
 
+- review-loop skill backup: reviews the branch with `/code-review`, fixes the important findings in at most 3 passes, then makes one fix commit without pushing
 - thunar actions backup: "Extraire l'archive" and "Créer une archive 7z" with a zenity progress bar, remaining time, cancel support and nested `.tar.gz` handling
 
 ### Changed
