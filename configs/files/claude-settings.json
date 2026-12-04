@@ -80,6 +80,11 @@
         "hooks": [
           {
             "type": "command",
+            "command": "$HOME/.claude/hooks/bootstrap.sh",
+            "timeout": 180
+          },
+          {
+            "type": "command",
             "command": "$HOME/.gstack/ship-no-pr-override.sh"
           }
         ]
@@ -90,7 +95,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "/home/rominou/.claude/skills/gstack/hosts/claude/hooks/timeline-stop-hook",
+            "command": "$HOME/.claude/skills/gstack/hosts/claude/hooks/timeline-stop-hook",
             "timeout": 5
           }
         ]

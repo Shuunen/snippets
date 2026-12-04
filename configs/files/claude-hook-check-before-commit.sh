@@ -2,9 +2,11 @@
 # PreToolUse (Bash) : lance `pnpm check` avant `git commit` / `git push`.
 # Actif seulement si le dossier courant a un package.json avec un script "check".
 # Exit 2 = bloque la commande et renvoie l'erreur à Claude.
+# lit un champ du JSON reçu sur stdin : jq n'existe pas sur toutes les machines, node si
+json_field() { node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>{let v;try{v=JSON.parse(s||"{}")}catch{v={}}for(const k of process.argv[1].split("."))v=v?.[k];process.stdout.write(v==null?"":String(v))})' "$1"; }
 input=$(cat)
-cmd=$(printf '%s' "$input" | jq -r '.tool_input.command // empty')
-cwd=$(printf '%s' "$input" | jq -r '.cwd // empty')
+cmd=$(printf '%s' "$input" | json_field tool_input.command)
+cwd=$(printf '%s' "$input" | json_field cwd)
 
 # Seulement git commit / git push (y compris via rtk)
 printf '%s' "$cmd" | grep -Eq '(^|[;&|[:space:]])(rtk[[:space:]]+)?git[[:space:]]+(-C[[:space:]]+[^[:space:]]+[[:space:]]+)?(commit|push)([[:space:]]|$)' || exit 0
