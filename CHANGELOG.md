@@ -22,6 +22,7 @@ All notable changes to this project will be documented in this file.
 - Drop the eslint leftovers: the ignored cache file, the recommended extension and a lint directive in the sync CLI
 - Stop reporting the compressed size of the files at build time
 - Color the VS Code window from the theme color: title bar, activity bar, status bar, badges and active tab
+- merge tool: reserves one more row under the panel for the cursor row left by its trailing newline
 
 ## [0.7.0] - 2026-11-02
 

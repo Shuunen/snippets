@@ -95,8 +95,8 @@ export const changeHighlightBackground = {
  * when budgeting context lines, and spacing.
  */
 export const layout = {
-  /** rows always reserved outside the boxes : file/block line, blank, box top/bottom, status footer, blank, divider, 2 hint rows */
-  chromeRowCount: 9,
+  /** rows always reserved outside the boxes : file/block line, blank, box top/bottom, status footer, blank, divider, 2 hint rows, and the cursor row left under the panel by its trailing newline */
+  chromeRowCount: 10,
   fallbackTerminalRows: 30,
   fallbackTerminalWidth: 100,
   /** width of the space between the two boxes, where the direction arrow appears */
