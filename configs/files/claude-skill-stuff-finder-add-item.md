@@ -118,16 +118,15 @@ JSON.stringify({path:location.pathname, count:(document.body.innerText.match(/(\
 - Each item reads `id | BRAND | Name | box letter | drawer NN`. A lone letter without drawer (`S`) is a room box (`Salon`), the first letter of its name.
 - Pick 2 discriminating nouns of the object (`fitness`, `ampoule`, `lampadaire`), never words that fuzzy-match half the database (`traction`, `barre`, `radio` returned 55, 5 and 25 mostly unrelated results). A `count` above about 20 is noise.
 
-Decide, using only the truly similar items (same kind of object, drop fuzzy noise):
-
-- **Case A**: most share the same box AND drawer: prefill both.
-- **Case B**: most share a box but drawers vary: prefill the box only.
-- **Case C**: boxes vary, or nothing similar: leave both empty.
-"Most" means a clear majority (roughly 60% or more), not a plurality of two. With fewer than 3 truly similar items, prefill the box at most and leave the drawer empty: one or two data points do not prove where a drawer is, and a bulky item (a pull-up bar) does not fit a drawer that holds small parts. Say it is a weak guess.
+Decide, using only the truly similar items (same kind of object, drop fuzzy noise). The goal is to store things together, so a trend is enough, the number of items does not matter (even one):
+- Prefill box AND drawer from the most similar item, or from the majority when several agree.
+- If similar items disagree (even two near-identical ones in different boxes), do not hesitate: take the closest match, or the first one found. A wrong guess costs nothing, the user fixes it in the form.
+- Leave both empty only when nothing similar exists.
+Say in the report which item the location comes from.
 
 **Duplicate by content.** The form only detects an identical reference, but the same product may already exist under another reference (the user's convention is often `Brand-Model`, e.g. `Akynite-G-012`, whereas you may have picked an ASIN). Only when a similar item has the same brand, or a name nearly identical to the product's, open its details (`navigate` to `/item/details/<id>` with the id from the results, then `get_page_text`) and compare specs; other similar items give their location from the results alone, do not open them. If it looks like the same product, STOP before filling the form and ask the user: already in stock (cancel), another pack or variant (new item, reuse the existing reference style), or edit the existing item.
 
-Whenever similar items were found, show a table `Item | Brand | Location`, then one line with the case and what will be prefilled.
+Whenever similar items were found, show a table `Item | Brand | Location`, then one line saying what will be prefilled and from which item.
 
 Box labels are fixed and must match exactly, e.g. `F (périphériques)`, `G (brico & sport)`, `Salon`. Drawers are `1` to `7`.
 
