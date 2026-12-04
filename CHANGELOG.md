@@ -30,30 +30,30 @@ All notable changes to this project will be documented in this file.
 
 ## [0.7.0] - 2026-11-02
 
-### Added
+### Added in 0.7.0
 
 - md-dit: a native GTK4 markdown viewer for Linux (no webview), with syntax highlighting, tables, a table of contents sidebar, live reload and inline images, only http, https and mailto links are opened
 
-### Changed
+### Changed in 0.7.0
 
 - readme: removed the Code Climate maintainability badge
 
 ## [0.6.3] - 2026-11-02
 
-### Changed
+### Changed in 0.6.3
 
 - bench-drive: the drive type (NVMe SSD, SATA SSD, HDD, Portable SSD, Flash Key...) is classified and shown, usable drives are listed first and a USB flash key is upgraded to a portable SSD when its sustained write speed stays high
 - bench-drive: the selected drive is highlighted with bright colors and the prompt is spaced
 
 ## [0.6.2] - 2026-11-01
 
-### Fixed
+### Fixed in 0.6.2
 
 - net-scan: the reverse DNS name is also asked to the default gateway, so the DHCP names known by the router (like a phone on a randomized MAC) are found when the system resolver ignores the router
 
 ## [0.6.1] - 2026-10-30
 
-### Changed
+### Changed in 0.6.1
 
 - Dependencies updated: `es-toolkit` 1.52 → 1.53, `exiftool-vendored` 39.0 → 39.1, `knip` 6.42 → 6.44, `oxfmt` 0.74 → 0.75, `oxlint` 1.89 → 1.90, `@types/node` 26.6.6
 - `packageManager` bumped to pnpm 12.16.1, `.nvmrc` and CI to Node 26 (new LTS)
@@ -61,7 +61,7 @@ All notable changes to this project will be documented in this file.
 
 ## [0.6.0] - 2026-10-30
 
-### Added
+### Added in 0.6.0
 
 - `net-scan` scans every active network of the machine (wifi, ethernet...) and lists the living devices with their IP, response time and MAC address, like SoftPerfect Network Scanner does
 - Names come from mDNS, NetBIOS and reverse DNS, the vendor from the IEEE MAC database, and the names you give to devices are stored in a text file (`MAC=name`) that is backed up before the first save
@@ -73,7 +73,7 @@ All notable changes to this project will be documented in this file.
 
 ## [0.5.0] - 2026-10-30
 
-### Added
+### Added in 0.5.0
 
 - `bench-drive` benchmarks a drive or USB key and shows sequential and random read/write speeds, sustained write speed (size of the fast write cache), and small files rate, without touching existing data: a temporary 1 GB file is written, read back with a content check, then deleted
 - Pick the drive interactively or pass a folder to benchmark the drive hosting it, drives with too little free space or no writable folder are not selectable
@@ -82,7 +82,7 @@ All notable changes to this project will be documented in this file.
 
 ## [0.4.1] - 2026-10-24
 
-### Changed
+### Changed in 0.4.1
 
 - Dependencies updated: `shuutils` 11 → 12, `oxfmt` 0.73 → 0.74, `oxlint` 1.88 → 1.89, `turbo`, `vite`, `bun` and other patch bumps
 - `packageManager` bumped to pnpm 12.15.0, `.nvmrc` to Node 24.22.1
@@ -90,7 +90,7 @@ All notable changes to this project will be documented in this file.
 
 ## [0.4.0] - 2026-10-23
 
-### Added
+### Added in 0.4.0
 
 - `catalog-media` scans your movie and tv show folders (local paths or `smb://` shares) and builds one `catalog-media.html` page with posters, ratings and the best resolution found for each title
 - When a title lives in several folders, the copy with the best quality is the one listed
@@ -98,25 +98,25 @@ All notable changes to this project will be documented in this file.
 
 ## [0.3.1] - 2026-10-20
 
-### Changed
+### Changed in 0.3.1
 
 - Dependencies updated: `exiftool-vendored` 38 → 39, `oxfmt` 0.71 → 0.73, `oxlint` 1.86 → 1.88, `vitest` 5.0.3 → 5.0.5, `turbo`, `vite`, `bun` and other patch bumps
 - `packageManager` bumped to pnpm 12.14.0
 
 ## [0.3.0] - 2026-09-20
 
-### Added
+### Added in 0.3.0
 
 - `pnpm cs` now opens a full-screen terminal merge UI (à la Meld) for any config file that's out of sync on both sides: side-by-side boxes with syntax highlighting, block-by-block navigation and left/right selection, live color-coded diff gutters, text wrapping, and a fallback to an external tool (meld, kdiff3, diffuse, bcompare, araxis merge) when you'd rather use one
 
-### Changed
+### Changed in 0.3.0
 
 - `configs/bin/*` rewritten from JS to TypeScript, split into small focused modules (sync, merge)
 - Config sync writes are now crash-safe: the merge UI and CRLF-fix pass write through a temp-file-then-rename instead of truncating in place, and the sync CLI now exits non-zero on a failed run instead of silently reporting success
 
 ## [0.2.0] - 2026-08-16
 
-### Added
+### Added in 0.2.0
 
 - `src/compress-all-images.sh` — batch image compressor: backs each file up, then re-compresses it in place. JPEG stays JPEG and PNG stays PNG so transparency is never flattened, lossy PNG candidates must clear a PSNR gate, and EXIF is kept unless `--strip-metadata` is passed. Supports `--dry-run`, `--quality`, `--gate`, and parallel jobs.
 - `src/compress-all-images.bats` — 23 black-box tests covering the CLI surface, compression behaviour, transparency, files the script must not touch, and re-run safety
@@ -124,7 +124,7 @@ All notable changes to this project will be documented in this file.
 
 ## [0.1.0] - 2026-05-25
 
-### Added
+### Added in 0.1.0
 
 - `src/bin/lint.cli.ts` — custom markdown linter for manuals (single H1, has content, no TODOs, kebab-case filenames)
 - `src/plugins/unique-mark.ts` — vitest plugin ensuring unique test markers
@@ -137,7 +137,7 @@ All notable changes to this project will be documented in this file.
 - New ComfyUI workflow configs and phomemo printer PPD
 - pnpm workspace + turbo pipeline replacing bun workspaces and nx
 
-### Changed
+### Changed in 0.1.0
 
 - Renamed `one-file/` directory to `src/` for all scripts
 - Switched package manager from bun to pnpm (`pnpm@10.30.3`)
@@ -147,7 +147,7 @@ All notable changes to this project will be documented in this file.
 - CI updated to Node 24, pnpm cache, and `pnpm run check`
 - Updated configs: vscode settings, espanso, qBittorrent, mpv, gitconfig, bashrc, bash aliases
 
-### Removed
+### Removed in 0.1.0
 
 - `one-file/` directory (all files moved to `src/`)
 - `biome.json`, `.nvmrc`, `vitest.config.ts` (replaced by `vite.config.ts`)
