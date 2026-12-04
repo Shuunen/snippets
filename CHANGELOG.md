@@ -25,6 +25,7 @@ All notable changes to this project will be documented in this file.
 - merge tool: reserves one more row under the panel for the cursor row left by its trailing newline
 - fix-projects skill backup: on Windows, temp files go to the scratchpad and `bun` and `node` get `C:/` paths
 - claude hooks backup: `check-before-commit.sh`, `format-after-edit.sh` and `ship-no-pr-override.sh` are saved, so every machine gets the scripts the settings call
+- fix-projects skill backup: commits carry no attribution line mentioning Claude, even when the session asks for one
 
 ## [0.7.0] - 2026-11-02
 
