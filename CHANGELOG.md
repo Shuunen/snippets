@@ -7,7 +7,7 @@ All notable changes to this project will be documented in this file.
 ### Added
 
 - review-loop skill backup: reviews the branch with `/code-review`, fixes the important findings in at most 3 passes, then makes one fix commit without pushing
-- thunar actions backup: "Extraire l'archive" and "Créer une archive 7z" with a zenity progress bar, remaining time, cancel support and nested `.tar.gz` handling
+- thunar actions backup: "Extraire l'archive" and "Créer une archive zip" with a zenity progress bar, cancel support and nested `.tar.gz` handling; zips are created and extracted with Bun (1.4.6+, about 7× faster than 7z), 7z stays the fallback for the other formats and when Bun fails
 
 ### Changed
 
