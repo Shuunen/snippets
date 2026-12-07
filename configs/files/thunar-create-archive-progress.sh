@@ -1,6 +1,6 @@
 #!/bin/bash
 # Crée une archive .zip à côté des éléments sélectionnés : avec Bun (multi-thread, barre oscillante + temps écoulé),
-# ou avec 7z si aucun Bun ne sait écrire les zip (vraie barre de progression + temps restant).
+# ou avec 7z si aucun Bun ne sait écrire les zip ou si Bun échoue (vraie barre de progression + temps restant).
 [ $# -ge 1 ] || exit 1
 command -v zenity >/dev/null || { echo "zenity est requis (sudo apt install zenity)" >&2; exit 1; }
 
@@ -9,7 +9,7 @@ find_bun() {
   local c
   for c in "$(command -v bun 2>/dev/null)" "$HOME/.bun/bin/bun" "$HOME"/.nvm/versions/node/*/bin/bun; do
     [ -n "$c" ] && [ -x "$c" ] || continue
-    "$c" -e 'const b = await new Bun.Archive({ a: "" }, { format: "zip" }).bytes(); process.exit(b[0] === 0x50 && b[1] === 0x4b ? 0 : 1)' </dev/null >/dev/null 2>&1 \
+    (cd "$bun_cwd" && "$c" -e 'const b = await new Bun.Archive({ a: "" }, { format: "zip" }).bytes(); process.exit(b[0] === 0x50 && b[1] === 0x4b ? 0 : 1)' </dev/null >/dev/null 2>&1) \
       && { echo "$c"; return 0; }
   done
   return 1
@@ -31,25 +31,31 @@ stop7z() {
   for _ in $(seq 50); do kill -0 "$pid" 2>/dev/null || break; sleep 0.1; done
 }
 
-# Parcourt la sélection et écrit le zip. Les liens vers un fichier sont suivis ; ceux vers un dossier, cassés ou spéciaux sont ignorés
+# Parcourt la sélection et écrit le zip. Les liens sont suivis comme le fait 7z ; un dossier déjà ouvert plus haut
+# (boucle de liens) n'est pas reparcouru ; les liens cassés et les fichiers spéciaux sont ignorés.
+# Bun démarre dans $bun_cwd puis rejoint le dossier de la sélection (1er argument)
 read -r -d '' bun_zip <<'JS'
-import { lstat, readdir, stat } from "node:fs/promises"
-const [out, ...names] = Bun.argv.slice(1)
+import { lstat, readdir, realpath, stat } from "node:fs/promises"
+const [cwd, out, ...names] = Bun.argv.slice(1)
 const files = {}
-async function add(path) {
+async function add(path, parents) {
   let info = await lstat(path)
   if (info.isSymbolicLink()) {
     info = await stat(path).catch(() => undefined)
-    if (!info?.isFile()) return
+    if (info === undefined) return
   }
   if (info.isDirectory()) {
+    const real = await realpath(path)
+    if (parents.has(real)) return
+    const inside = new Set(parents).add(real)
     const entries = await readdir(path)
     if (entries.length === 0) files[`${path}/`] = ""
-    for (const entry of entries) await add(`${path}/${entry}`)
+    for (const entry of entries) await add(`${path}/${entry}`, inside)
   } else if (info.isFile()) files[path] = Bun.file(path)
 }
 try {
-  for (const name of names) await add(name)
+  process.chdir(cwd)
+  for (const name of names) await add(name, new Set())
   await Bun.Archive.write(out, files, { format: "zip" })
 } catch (error) {
   console.error(`${error?.code ?? ""} ${error?.message ?? String(error)}${error?.path ? ` (${error.path})` : ""}`.trim())
@@ -83,30 +89,25 @@ work="$(mktemp -d -p "$dir" ".creation-archive-en-cours.XXXXXX")" || {
   exit 1
 }
 tmp="$work/archive.zip"
-trap '[ -n "$work" ] && rm -rf -- "$work"' EXIT
+# Bun lit le bunfig.toml (preload) et le .env du dossier courant : on le lance toujours depuis ce dossier vide
+bun_cwd="$(mktemp -d)" || { rm -rf -- "$work"; exit 1; }
+trap '[ -n "$bun_cwd" ] && rm -rf -- "$bun_cwd"; [ -n "$work" ] && rm -rf -- "$work"' EXIT
 trap 'exit 1' INT TERM HUP
 errf="$(mktemp)"
-bun_bin="$(find_bun)"
-if [ -n "$bun_bin" ]; then
-  # Bun ne donne pas d'avancement : barre oscillante + temps écoulé
-  "$bun_bin" -e "$bun_zip" -- "$tmp" "${names[@]}" </dev/null >/dev/null 2>"$errf" &
-  pid=$!
-  while kill -0 "$pid" 2>/dev/null; do
-    printf '# %s\\n\\nCompression…       Écoulé : %s\n' "$(basename "$out")" "$(dur $((SECONDS - start)))"
-    sleep 0.2
-  done | zenity --progress --pulsate --no-markup --title="Création de l'archive" --text="Préparation…" --auto-close --width=700 --height=200
-  z=$?
-  if [ "$z" -ne 0 ]; then
-    # Annulé ou zenity en échec : on arrête Bun et on attend sa fin avant de nettoyer
-    kill "$pid" 2>/dev/null; wait "$pid" 2>/dev/null
-    rc=0
-  else
-    wait "$pid"; rc=$?
-  fi
-  engine=Bun
-else
+
+# Compression avec 7z et vraie barre de progression. Remplit z (code zenity) et rc (code 7z, 0 pour un simple avertissement)
+zip_7z() {
+  local st pidf cmd
   for cmd in gawk 7z; do
-    command -v "$cmd" >/dev/null || { zenity --error --title="Échec de la création" --no-markup --text="Bun 1.4.6 ou plus, ou $cmd, est requis (sudo apt install gawk p7zip-full)."; exit 1; }
+    command -v "$cmd" >/dev/null && continue
+    if [ -n "$bun_err" ]; then
+      zenity --error --title="Échec de la création" --no-markup --width=500 --text="$(basename "$out") : Bun a échoué et $cmd, requis pour réessayer, est absent (sudo apt install gawk p7zip-full).
+
+$bun_err"
+    else
+      zenity --error --title="Échec de la création" --no-markup --text="Bun 1.4.6 ou plus, ou $cmd, est requis (sudo apt install gawk p7zip-full)."
+    fi
+    exit 1
   done
   pidf="$(mktemp)"
   { echo "$BASHPID" > "$pidf"; exec 7z a -tzip -mx=5 -spd -bsp1 -bso1 -- "$tmp" "${names[@]}" 2>"$errf" < /dev/null; } \
@@ -137,6 +138,36 @@ else
   # 7z code 1 = simple avertissement (accepté) ; au-delà, vraie erreur
   rc=$((st[0] > 1 ? st[0] : 0))
   engine=7z
+}
+
+bun_err=""
+bun_bin="$(find_bun)"
+if [ -n "$bun_bin" ]; then
+  # Bun ne donne pas d'avancement : barre oscillante + temps écoulé
+  (cd "$bun_cwd" && exec "$bun_bin" -e "$bun_zip" -- "$dir" "$tmp" "${names[@]}") </dev/null >/dev/null 2>"$errf" &
+  pid=$!
+  while kill -0 "$pid" 2>/dev/null; do
+    printf '# %s\\n\\nCompression…       Écoulé : %s\n' "$(basename "$out")" "$(dur $((SECONDS - start)))"
+    sleep 0.2
+  done | zenity --progress --pulsate --no-markup --title="Création de l'archive" --text="Préparation…" --auto-close --width=700 --height=200
+  z=$?
+  if [ "$z" -ne 0 ]; then
+    # Annulé ou zenity en échec : on arrête Bun et on attend sa fin avant de nettoyer
+    kill "$pid" 2>/dev/null; wait "$pid" 2>/dev/null
+    rc=0
+  else
+    wait "$pid"; rc=$?
+  fi
+  engine=Bun
+  if [ "$z" -eq 0 ] && [ "$rc" -ne 0 ]; then
+    # Nom non UTF-8, fichier illisible… : 7z sait passer outre, il repart d'un dossier de travail vide
+    bun_err="$(tail -n 3 "$errf")"
+    echo "Bun n'a pas pu créer $(basename "$out") (code $rc), nouvel essai avec 7z : $bun_err" >&2
+    find "$work" -mindepth 1 -delete
+    zip_7z
+  fi
+else
+  zip_7z
 fi
 if [ "$z" -gt 1 ]; then
   # zenity n'a pas pu s'afficher (pas d'écran, crash) : on ne le confond pas avec une annulation

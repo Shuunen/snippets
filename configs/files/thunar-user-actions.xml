@@ -39,7 +39,7 @@
 	<submenu></submenu>
 	<unique-id>1796000000000000-3</unique-id>
 	<command>sh -c '"$HOME/.local/bin/extract-progress" "$@"' _ %F</command>
-	<description>Extrait avec Bun (zip, tar, tar.gz) ou 7z (autres formats) et affiche une barre de progression</description>
+	<description>Extrait avec Bun (zip) ou 7z (autres formats) et affiche une barre de progression</description>
 	<range>*</range>
 	<patterns>*.7z;*.7Z;*.zip;*.ZIP;*.Zip;*.rar;*.RAR;*.Rar;*.tar;*.TAR;*.Tar;*.tar.gz;*.TAR.GZ;*.Tar.Gz;*.tgz;*.TGZ;*.Tgz;*.tar.xz;*.TAR.XZ;*.Tar.Xz;*.txz;*.TXZ;*.Txz;*.tar.bz2;*.TAR.BZ2;*.Tar.Bz2;*.tbz2;*.TBZ2;*.Tbz2;*.tar.zst;*.TAR.ZST;*.Tar.Zst;*.tar.lz4;*.TAR.LZ4;*.Tar.Lz4;*.tar.lzma;*.TAR.LZMA;*.Tar.Lzma;*.gz;*.GZ;*.Gz;*.xz;*.XZ;*.Xz;*.bz2;*.BZ2;*.Bz2;*.zst;*.ZST;*.Zst;*.lzma;*.LZMA;*.Lzma;*.cab;*.CAB;*.Cab;*.deb;*.DEB;*.Deb;*.rpm;*.RPM;*.Rpm;*.wim;*.WIM;*.Wim;*.iso;*.ISO;*.Iso</patterns>
 	<other-files/>
