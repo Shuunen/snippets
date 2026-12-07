@@ -1,9 +1,61 @@
 #!/bin/bash
-# Extrait des archives avec 7z et affiche une vraie barre de progression + temps restant.
+# Extrait des archives : Bun pour .zip, .tar, .tar.gz et .tgz (multi-thread, barre oscillante + temps écoulé),
+# 7z pour les autres formats ou si Bun échoue (vraie barre de progression + temps restant).
 command -v zenity >/dev/null || { echo "zenity est requis (sudo apt install zenity)" >&2; exit 1; }
-for cmd in gawk 7z; do
-  command -v "$cmd" >/dev/null || { zenity --error --title="Échec de l'extraction" --no-markup --text="$cmd est requis (sudo apt install gawk p7zip-full)."; exit 1; }
-done
+
+# Affiche le chemin d'un Bun qui sait lire et écrire les zip (Bun.Archive, depuis la 1.4.6) ; Thunar n'a pas forcément nvm dans son PATH
+find_bun() {
+  local c
+  for c in "$(command -v bun 2>/dev/null)" "$HOME/.bun/bin/bun" "$HOME"/.nvm/versions/node/*/bin/bun; do
+    [ -n "$c" ] && [ -x "$c" ] || continue
+    "$c" -e 'const b = await new Bun.Archive({ a: "" }, { format: "zip" }).bytes(); process.exit(b[0] === 0x50 && b[1] === 0x4b ? 0 : 1)' </dev/null >/dev/null 2>&1 \
+      && { echo "$c"; return 0; }
+  done
+  return 1
+}
+bun_bin="$(find_bun)"
+
+# Durée lisible. $1=secondes
+dur() {
+  if [ "$1" -ge 3600 ]; then printf '%d h %02d min' $(($1 / 3600)) $(($1 % 3600 / 60))
+  elif [ "$1" -ge 60 ]; then printf '%d min %02d s' $(($1 / 60)) $(($1 % 60))
+  else printf '%d s' "$1"; fi
+}
+
+# Une passe d'extraction avec Bun, barre oscillante + temps écoulé (Bun ne donne pas d'avancement).
+# $1=archive $2=dossier de sortie $3=nom affiché
+# Retour : 0 = ok, 1 = échec (on retente avec 7z), 2 = annulé, 3 = zenity en échec
+extract_bun() {
+  local pid z rc errf start=$SECONDS
+  errf="$(mktemp)"
+  "$bun_bin" -e '
+    const [archive, dest] = Bun.argv.slice(1)
+    try {
+      await new Bun.Archive(Bun.file(archive)).extract(dest)
+    } catch (error) {
+      console.error(`${error?.code ?? ""} ${error?.message ?? String(error)}`.trim())
+      process.exit(1)
+    }' -- "$1" "$2" </dev/null >/dev/null 2>"$errf" &
+  pid=$!
+  while kill -0 "$pid" 2>/dev/null; do
+    printf '# %s\\n\\nExtraction…       Écoulé : %s\n' "$3" "$(dur $((SECONDS - start)))"
+    sleep 0.2
+  done | zenity --progress --pulsate --no-markup --title="Extraction en cours" --text="Préparation…" --auto-close --width=700 --height=200
+  z=$?
+  if [ "$z" -ne 0 ]; then
+    # Annulé ou zenity en échec : on arrête Bun et on attend sa fin avant de nettoyer
+    kill "$pid" 2>/dev/null; wait "$pid" 2>/dev/null
+    rm -f -- "$errf"
+    [ "$z" -eq 1 ] && return 2
+    echo "zenity a échoué (code $z) pendant l'extraction de $3" >&2
+    return 3
+  fi
+  wait "$pid"; rc=$?
+  [ "$rc" -eq 0 ] || echo "Bun n'a pas pu extraire $3 (code $rc), nouvel essai avec 7z : $(tail -n 3 "$errf")" >&2
+  rm -f -- "$errf"
+  [ "$rc" -eq 0 ] || return 1
+  return 0
+}
 
 # Arrête 7z (PID écrit dans $1) ; attend que le PID soit connu puis qu'il se termine
 stop7z() {
@@ -14,10 +66,13 @@ stop7z() {
   for _ in $(seq 50); do kill -0 "$pid" 2>/dev/null || break; sleep 0.1; done
 }
 
-# Une passe d'extraction avec barre de progression. $1=archive $2=dossier de sortie $3=nom affiché
+# Une passe d'extraction avec 7z et barre de progression. $1=archive $2=dossier de sortie $3=nom affiché
 # Retour : 0 = ok, 1 = erreur (déjà affichée), 2 = annulé par l'utilisateur
 extract_stage() {
-  local st pidf errf
+  local st pidf errf cmd
+  for cmd in gawk 7z; do
+    command -v "$cmd" >/dev/null || { zenity --error --title="Échec de l'extraction" --no-markup --text="$cmd est requis (sudo apt install gawk p7zip-full)."; return 1; }
+  done
   pidf="$(mktemp)"; errf="$(mktemp)"
   { echo "$BASHPID" > "$pidf"; exec 7z x -y -bsp1 -bso1 -o"$2" -- "$1" 2>"$errf" < /dev/null; } \
   | stdbuf -oL tr '\r\b' '\n\n' \
@@ -79,8 +134,22 @@ for f in "$@"; do
     zenity --error --title="Échec de l'extraction" --no-markup --width=500 --text="$base : impossible de créer un dossier temporaire dans $dir (droits ou dossier en lecture seule)."
     continue
   }
-  extract_stage "$f" "$stage" "$base"; rc=$?
-  if [ "$rc" -eq 0 ]; then
+  engine=7z
+  if [ -n "$bun_bin" ] && [[ "${base,,}" =~ \.(zip|tar|tar\.gz|tgz)$ ]]; then
+    extract_bun "$f" "$stage" "$base"; rc=$?
+    if [ "$rc" -eq 0 ]; then
+      engine=bun
+    elif [ "$rc" -eq 1 ]; then
+      # Format ou méthode que Bun ne lit pas (zip LZMA, chiffrement non géré…) : 7z repart d'un dossier vide
+      find "$stage" -mindepth 1 -delete
+      extract_stage "$f" "$stage" "$base"; rc=$?
+    else
+      rc=$((rc == 3 ? 1 : rc))
+    fi
+  else
+    extract_stage "$f" "$stage" "$base"; rc=$?
+  fi
+  if [ "$rc" -eq 0 ] && [ "$engine" = 7z ]; then
     # Archive imbriquée (.tar.gz, .tgz, .tar.xz…) : 7z n'enlève qu'une couche (compresseur mono-flux), on extrait le .tar obtenu
     shopt -s dotglob nullglob
     inner=("$stage"/*)
