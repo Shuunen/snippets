@@ -4,7 +4,7 @@ import type { NetworkInterfaceInfo } from 'node:os'
 import { performance } from 'node:perf_hooks'
 import { stripVTControlCharacters } from 'node:util'
 import { invariant } from 'es-toolkit'
-import { center, describePlan, formatBanner, formatServerLine, formatTable, rankResults } from './dns-bench.cli.ts'
+import { center, describePlan, diagnose, formatBanner, formatMs, formatServerLine, formatTable, rankResults } from './dns-bench.cli.ts'
 import {
   benchServer,
   buildQuery,
@@ -13,6 +13,7 @@ import {
   defaultDomains,
   defaultServers,
   localDnsName,
+  median,
   parseArguments,
   parseResponse,
   pickLocalDns,
@@ -49,8 +50,8 @@ function answer(ms: number): QueryFunction {
 
 const fail: QueryFunction = () => Promise.resolve({ detail: 'timeout', ms: 2000, ok: false })
 
-function serverResult(name: string, averageMs: number | undefined, failures = 0): ServerResult {
-  return { averageMs, failures, ip: '1.2.3.4', name, successes: averageMs === undefined ? 0 : 3 }
+function serverResult(name: string, medianMs: number | undefined, failures = 0, coldMs = medianMs): ServerResult {
+  return { coldMs, failures, ip: '1.2.3.4', medianMs, name, successes: medianMs === undefined ? 0 : 3 }
 }
 
 function plain(lines: string[]) {
@@ -114,6 +115,25 @@ describe('buildServers', () => {
 
   it('buildServers C local DNS not detected', () => {
     expect(buildServers(defaultServers)).toHaveLength(Object.keys(defaultServers).length)
+  })
+})
+
+describe('median', () => {
+  it('median A odd count, the middle value', () => {
+    expect(median([30, 10, 20])).toBe(20)
+  })
+
+  it('median B even count, the mean of the two middle values', () => {
+    expect(median([40, 10, 30, 20])).toBe(25)
+  })
+
+  it('median C one value and no value', () => {
+    expect(median([7])).toBe(7)
+    expect(median([])).toBeUndefined()
+  })
+
+  it('median D one slow query does not skew it', () => {
+    expect(median([2, 3, 3, 2500, 3])).toBe(3)
   })
 })
 
@@ -210,10 +230,10 @@ describe('queryDns', () => {
 describe('benchServer', () => {
   it('benchServer A every query succeeds', async () => {
     const result = await benchServer(server, ['a.com', 'b.com'], { ...fastOptions, query: answer(10) })
-    expect(result).toStrictEqual({ ...server, averageMs: 10, failures: 0, successes: 4 })
+    expect(result).toStrictEqual({ ...server, coldMs: 10, failures: 0, medianMs: 10, successes: 4 })
   })
 
-  it('benchServer B average of the successful queries only', async () => {
+  it('benchServer B median of the successful queries only', async () => {
     const times = [10, 20, 0, 30]
     let call = 0
     const query: QueryFunction = () => {
@@ -222,9 +242,34 @@ describe('benchServer', () => {
       return Promise.resolve({ detail: 'x', ms, ok: ms > 0 })
     }
     const result = await benchServer(server, ['a.com', 'b.com'], { ...fastOptions, query })
-    expect(result.averageMs).toBe(20)
+    expect(result.medianMs).toBe(20)
+    expect(result.coldMs).toBe(10)
     expect(result.successes).toBe(3)
     expect(result.failures).toBe(1)
+  })
+
+  it('benchServer G the cold time is the median of the first query of each domain', async () => {
+    const times = [100, 5, 300, 5, 200, 5]
+    let call = 0
+    const query: QueryFunction = () => {
+      const ms = times[call] ?? 0
+      call += 1
+      return Promise.resolve({ detail: 'x', ms, ok: true })
+    }
+    const result = await benchServer(server, ['a.com', 'b.com', 'c.com'], { ...fastOptions, query })
+    expect(result.coldMs).toBe(200)
+    expect(result.medianMs).toBe(52.5)
+  })
+
+  it('benchServer H no cold time when only the retries answered', async () => {
+    let call = 0
+    const query: QueryFunction = () => {
+      call += 1
+      return Promise.resolve({ detail: 'x', ms: 8, ok: call > 1 })
+    }
+    const result = await benchServer(server, ['a.com'], { ...fastOptions, query })
+    expect(result.coldMs).toBeUndefined()
+    expect(result.medianMs).toBe(8)
   })
 
   it('benchServer C a server that never answers is abandoned, the skipped queries are failures', async () => {
@@ -235,7 +280,8 @@ describe('benchServer', () => {
     }
     const result = await benchServer(server, defaultDomains, { ...fastOptions, query, testsPerDomain: 3 })
     expect(calls).toHaveLength(config.maxConsecutiveFailures)
-    expect(result.averageMs).toBeUndefined()
+    expect(result.medianMs).toBeUndefined()
+    expect(result.coldMs).toBeUndefined()
     expect(result.successes).toBe(0)
     expect(result.failures).toBe(defaultDomains.length * 3)
   })
@@ -283,8 +329,8 @@ describe('formatting', () => {
   })
 
   it('formatServerLine A answered', () => {
-    const line = stripVTControlCharacters(formatServerLine(serverResult('Google', 12.5, 1)))
-    expect(line).toBe('Google (1.2.3.4) 12.50ms on average (3 successful queries, 1 failures)')
+    const line = stripVTControlCharacters(formatServerLine(serverResult('Google', 12, 1, 80)))
+    expect(line).toBe('Google (1.2.3.4) median 12 ms, cold 80 ms (3 successful queries, 1 failures)')
   })
 
   it('formatServerLine B no answer', () => {
@@ -304,7 +350,8 @@ describe('formatting', () => {
     expect(lines[6]).toContain('-   dead')
     expect(lines[6]).toContain('failed')
     expect(lines[6]).toContain('33')
-    const widths = lines.slice(2).map(line => line.length)
+    expect(lines[2]).toContain('5 ms')
+    const widths = lines.map(line => line.length)
     expect(new Set(widths).size).toBe(1)
   })
 
@@ -312,6 +359,33 @@ describe('formatting', () => {
     const lines = formatTable([serverResult('a', 5), serverResult('b', 10), serverResult('c', 20), serverResult('d', 40), serverResult('dead', undefined, 1)])
     expect(lines[2]).not.toBe(stripVTControlCharacters(lines[2] ?? ''))
     expect(lines[5]).toContain('d')
+  })
+
+  it('formatMs A', () => {
+    expect(formatMs(12.4)).toBe('12 ms')
+    expect(formatMs(0)).toBe('0 ms')
+    expect(formatMs()).toBe('-')
+  })
+
+  it('diagnose A nothing to say when the servers answer', () => {
+    expect(diagnose([serverResult(localDnsName, 5), serverResult('a', 10), serverResult('b', undefined, 3)])).toBeUndefined()
+    expect(diagnose([])).toBeUndefined()
+  })
+
+  it('diagnose B nothing answered', () => {
+    expect(diagnose([serverResult(localDnsName, undefined, 3), serverResult('a', undefined, 3)])).toContain('No DNS server answered')
+  })
+
+  it('diagnose C only the local DNS answered', () => {
+    expect(diagnose([serverResult(localDnsName, 5), serverResult('a', undefined, 3), serverResult('b', undefined, 3)])).toContain('block the DNS queries')
+  })
+
+  it('diagnose D the local DNS alone is not blocked', () => {
+    expect(diagnose([serverResult(localDnsName, 5)])).toBeUndefined()
+  })
+
+  it('diagnose E the local DNS is not in the list', () => {
+    expect(diagnose([serverResult('a', 5), serverResult('b', undefined, 3)])).toBeUndefined()
   })
 
   it('formatBanner A', () => {

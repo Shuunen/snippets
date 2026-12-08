@@ -43,6 +43,7 @@ export const defaultServers: Record<string, string> = {
 export const defaultDomains = ['google.com', 'facebook.com', 'amazon.com', 'youtube.com', 'wikipedia.org', 'reddit.com', 'netflix.com', 'github.com', '1337x.to', 'c411.org', 'yggreborn.org']
 
 const dnsPort = 53
+const pairSize = 2
 const byteRange = 256
 const idRange = 65_536
 /** the response code is the low 4 bits of the 4th byte */
@@ -63,9 +64,11 @@ export type QueryResult = {
 }
 
 export type ServerResult = Server & {
-  /** average time of the successful queries in milliseconds, undefined if every query failed */
-  averageMs?: number
+  /** median time of the first query of each domain in milliseconds, the caches of the server are probably cold, undefined if every query failed */
+  coldMs?: number
   failures: number
+  /** median time of the successful queries in milliseconds, one slow query does not skew it, undefined if every query failed */
+  medianMs?: number
   successes: number
 }
 
@@ -194,7 +197,20 @@ export async function queryDns(ip: string, domain: string, options: { port?: num
   }
 }
 
-type Progress = { consecutiveFailures: number; failures: number; successes: number; totalMs: number }
+/**
+ * Give the middle value of some times, one slow query does not skew it like it does with an average
+ * @param values the times in milliseconds
+ * @returns the median, undefined when there is no value
+ */
+export function median(values: readonly number[]) {
+  if (values.length === 0) return undefined
+  const sorted = values.toSorted((first, second) => first - second)
+  // one value when there is an odd number of values, the two in the middle otherwise
+  const middle = sorted.slice(Math.floor((sorted.length - 1) / pairSize), Math.floor(sorted.length / pairSize) + 1)
+  return middle.reduce((total, value) => total + value, 0) / middle.length
+}
+
+type Progress = { consecutiveFailures: number; failures: number; firstTimes: number[]; times: number[] }
 
 type Task = { domain: string; index: number }
 
@@ -215,9 +231,9 @@ async function runTasks(context: Context, tasks: readonly Task[], progress: Prog
   const result = await options.query(server.ip, domain)
   options.onQuery?.({ domain, index, result, server, total: options.testsPerDomain })
   const next: Progress = result.ok
-    ? { consecutiveFailures: 0, failures: progress.failures, successes: progress.successes + 1, totalMs: progress.totalMs + result.ms }
+    ? { consecutiveFailures: 0, failures: progress.failures, firstTimes: index === 1 ? [...progress.firstTimes, result.ms] : progress.firstTimes, times: [...progress.times, result.ms] }
     : { ...progress, consecutiveFailures: progress.consecutiveFailures + 1, failures: progress.failures + 1 }
-  const isDead = next.successes === 0 && next.consecutiveFailures >= options.maxConsecutiveFailures
+  const isDead = next.times.length === 0 && next.consecutiveFailures >= options.maxConsecutiveFailures
   if (isDead) return { ...next, failures: next.failures + rest.length }
   await sleep(options.pauseMs)
   return runTasks(context, rest, next)
@@ -228,10 +244,10 @@ async function runTasks(context: Context, tasks: readonly Task[], progress: Prog
  * @param server the server to test
  * @param domains the domains to resolve
  * @param options how to query, how long to wait, who to tell
- * @returns the average time and the failures
+ * @returns the median times and the failures
  */
 export async function benchServer(server: Server, domains: readonly string[], options: BenchOptions): Promise<ServerResult> {
   const tasks = domains.flatMap(domain => Array.from({ length: options.testsPerDomain }, (_value, index) => ({ domain, index: index + 1 })))
-  const { failures, successes, totalMs } = await runTasks({ options, server }, tasks, { consecutiveFailures: 0, failures: 0, successes: 0, totalMs: 0 })
-  return { ...server, averageMs: successes > 0 ? totalMs / successes : undefined, failures, successes }
+  const { failures, firstTimes, times } = await runTasks({ options, server }, tasks, { consecutiveFailures: 0, failures: 0, firstTimes: [], times: [] })
+  return { ...server, coldMs: median(firstTimes), failures, medianMs: median(times), successes: times.length }
 }
