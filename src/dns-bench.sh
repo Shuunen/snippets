@@ -226,6 +226,8 @@ test_dns_server() {
   local tests_count=0
   local failures=0
   local consecutive_failures=0
+  local failed_domains=0
+  local last_failed_domain=""
   local queries_done=0
   local queries_total=$((${#TEST_DOMAINS[@]} * TESTS_PER_DOMAIN))
   local server_start=$SECONDS
@@ -275,13 +277,19 @@ test_dns_server() {
       else
         failures=$((failures + 1))
         consecutive_failures=$((consecutive_failures + 1))
+        # domains are tested one after the other, so a new domain in a failure means a new failed domain
+        if [ "$domain" != "$last_failed_domain" ]; then
+          failed_domains=$((failed_domains + 1))
+          last_failed_domain=$domain
+        fi
         progress "${RED}Failed: $domain ($i/$TESTS_PER_DOMAIN)${NC}"
         debug "$dns_name $domain ($i/$TESTS_PER_DOMAIN): FAILED after ${query_time:-?}ms - ${detail:-unknown reason}"
       fi
       queries_done=$((queries_done + 1))
 
-      # Give up on a dead server instead of waiting for every timeout
-      if [ "$consecutive_failures" -ge "$MAX_CONSECUTIVE_FAILURES" ] && [ "$tests_count" -eq 0 ]; then
+      # Give up on a dead server instead of waiting for every timeout, but only once 2 domains failed :
+      # a burst of drops on the very first domain does not prove the server is dead
+      if [ "$consecutive_failures" -ge "$MAX_CONSECUTIVE_FAILURES" ] && [ "$tests_count" -eq 0 ] && [ "$failed_domains" -ge 2 ]; then
         failures=$((failures + queries_total - queries_done))
         debug "$dns_name: $consecutive_failures failures in a row and no success, skipping the remaining $((queries_total - queries_done)) queries"
         break 2

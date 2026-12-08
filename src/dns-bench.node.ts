@@ -210,7 +210,10 @@ export function median(values: readonly number[]) {
   return middle.reduce((total, value) => total + value, 0) / middle.length
 }
 
-type Progress = { consecutiveFailures: number; failures: number; firstTimes: number[]; times: number[] }
+/** failures on at least this number of distinct domains are needed to abandon a server, a burst of drops on the very first domain does not prove it is dead */
+const minFailedDomains = 2
+
+type Progress = { consecutiveFailures: number; failedDomains: string[]; failures: number; firstTimes: number[]; times: number[] }
 
 type Task = { domain: string; index: number }
 
@@ -231,9 +234,9 @@ async function runTasks(context: Context, tasks: readonly Task[], progress: Prog
   const result = await options.query(server.ip, domain)
   options.onQuery?.({ domain, index, result, server, total: options.testsPerDomain })
   const next: Progress = result.ok
-    ? { consecutiveFailures: 0, failures: progress.failures, firstTimes: index === 1 ? [...progress.firstTimes, result.ms] : progress.firstTimes, times: [...progress.times, result.ms] }
-    : { ...progress, consecutiveFailures: progress.consecutiveFailures + 1, failures: progress.failures + 1 }
-  const isDead = next.times.length === 0 && next.consecutiveFailures >= options.maxConsecutiveFailures
+    ? { consecutiveFailures: 0, failedDomains: progress.failedDomains, failures: progress.failures, firstTimes: index === 1 ? [...progress.firstTimes, result.ms] : progress.firstTimes, times: [...progress.times, result.ms] }
+    : { ...progress, consecutiveFailures: progress.consecutiveFailures + 1, failedDomains: progress.failedDomains.includes(domain) ? progress.failedDomains : [...progress.failedDomains, domain], failures: progress.failures + 1 }
+  const isDead = next.times.length === 0 && next.consecutiveFailures >= options.maxConsecutiveFailures && next.failedDomains.length >= minFailedDomains
   if (isDead) return { ...next, failures: next.failures + rest.length }
   await sleep(options.pauseMs)
   return runTasks(context, rest, next)
@@ -248,6 +251,6 @@ async function runTasks(context: Context, tasks: readonly Task[], progress: Prog
  */
 export async function benchServer(server: Server, domains: readonly string[], options: BenchOptions): Promise<ServerResult> {
   const tasks = domains.flatMap(domain => Array.from({ length: options.testsPerDomain }, (_value, index) => ({ domain, index: index + 1 })))
-  const { failures, firstTimes, times } = await runTasks({ options, server }, tasks, { consecutiveFailures: 0, failures: 0, firstTimes: [], times: [] })
+  const { failures, firstTimes, times } = await runTasks({ options, server }, tasks, { consecutiveFailures: 0, failedDomains: [], failures: 0, firstTimes: [], times: [] })
   return { ...server, coldMs: median(firstTimes), failures, medianMs: median(times), successes: times.length }
 }

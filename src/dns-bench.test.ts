@@ -279,7 +279,9 @@ describe('benchServer', () => {
       return fail(ip, domain)
     }
     const result = await benchServer(server, defaultDomains, { ...fastOptions, query, testsPerDomain: 3 })
-    expect(calls).toHaveLength(config.maxConsecutiveFailures)
+    // the 3 first queries hit the same domain, the 4th one is the first on another domain
+    expect(calls).toHaveLength(config.maxConsecutiveFailures + 1)
+    expect(new Set(calls).size).toBe(2)
     expect(result.medianMs).toBeUndefined()
     expect(result.coldMs).toBeUndefined()
     expect(result.successes).toBe(0)
