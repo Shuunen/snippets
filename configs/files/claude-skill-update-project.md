@@ -1,7 +1,6 @@
 ---
 name: update-project
 description: Bring a project up to date - dependencies, lockfile, pnpm catalog, CI action versions, Node/package-manager versions - then verify with the project's own check task and fix whatever broke. Interviews the user about newly-firing lint rules. Use when the user says "update this project", "update deps", "bump dependencies", "make this repo current", or runs /update-project.
-disable-model-invocation: true
 allowed-tools:
   - Bash
   - Read
@@ -102,7 +101,7 @@ When a linter major lands, its preset enables new rules automatically. Find the 
 **actually produce findings** in this codebase — rules that fire zero times need no
 decision, just a mention in the report.
 
-For each firing rule, interview the user (via the `interview` skill) with these answers:
+First look every firing rule up in **Recorded lint decisions** below: a rule that is listed was already decided by the user, so do not ask again, apply its decision in this project and name it in the Phase 7 report. Only for each firing rule that is **not** listed, interview the user (via the `interview` skill) with these answers:
 
 1. Keep it on and fix the codebase.
 2. Set it to `off` globally in the lint config.
@@ -111,8 +110,29 @@ For each firing rule, interview the user (via the `interview` skill) with these 
 Include in the question: what the rule checks, how many violations, a representative
 example from the real code, and whether the fix is mechanical or a judgement call.
 
+Record every new answer in **Recorded lint decisions** right away (rule id, decision), so no later project asks the same question again, then mirror the skill as `fix-projects` describes. A recorded decision holds for every project, ask again only when the user says a project is different.
+
 If a linter major changed its config file shape, run the tool's own migration command
 rather than hand-editing.
+
+## Recorded lint decisions
+
+Decisions the user already took, applied without asking in every project. `off` sets the rule to `"off"` in the oxlint config (in the `src/**/*.test.*` override for the `vitest/*` rules, which only concern the tests), `fix` keeps the rule on and fixes the code (run the autofix, read the diff, never keep it blind).
+
+- `vitest/padding-around-all`: off
+- `vitest/padding-around-expect-groups`: off
+- `vitest/padding-around-before-each-blocks`: fix
+- `vitest/padding-around-after-each-blocks`: fix
+- `vitest/padding-around-before-all-blocks`: fix
+- `vitest/padding-around-after-all-blocks`: fix
+- `jsdoc/require-hyphen-before-param-description`: fix, a hyphen before each `@param` description. A bundle snapshot that embeds the JSDoc (shuutils `tree-shake.test.ts`) then fails: update only that snapshot with `vitest run <file> -u` and check that every changed line is a `@param` one
+- `jsdoc/require-asterisk-prefix`: fix, and a `// oxlint-disable-next-line ...` line written inside a `/** */` block is dead text, not a directive: delete it
+- `unicorn/no-unreadable-array-destructuring` (it fights `prefer-destructuring` and `curly` when written as `result.x = array[0]`): fix, destructure into local constants then assign, `const [type] = regex.exec(text) ?? []` then `if (typeof type === 'string') result.type = type`
+- `unicorn/prefer-type-error`: fix, `TypeError` instead of `Error` after a type check
+- `react/todo` on a `String.raw` with a backslash inside a component (it fights `unicorn/prefer-string-raw`): fix, move the pattern to a module-level constant outside the component, a plain string is not accepted
+- `typescript/no-meaningless-void-operator` on a `void` that types a `Promise<void>` (`Promise.resolve(void delete memory[key])`, removing it is a TS2322): disable the rule on that line next to the other directive, with a comment saying why
+- `typescript/no-meaningless-void-operator` on a `void err` that only marks an error as deliberately ignored (`if (err) void err` in a `process.on` handler): disable the rule on that line with a directive. Never keep the autofix, it strips the `void` and leaves an expression alone, which breaks `no-unused-expressions`
+- `typescript/no-meaningless-void-operator` on a layout flush: fix, a layout flush written `void el.offsetWidth` becomes an unused `el.getBoundingClientRect()` call (checked in Chrome: the animation still restarts)
 
 ## Phase 5 — Toolchain
 
@@ -146,7 +166,8 @@ All of these are in scope:
     policy: leave the tool as is, make no changes, and report it as "not yet installable"
     with the date it will clear. If the codemod said "no codemods required", note that
     the bump is version-only.
-- `pnpm audit` — fix known vulnerabilities.
+- `pnpm audit` — fix known vulnerabilities. When the update does not fix a transitive one (a dependency pins the vulnerable package), add an `overrides:` entry to the patched version (`^` range) in `pnpm-workspace.yaml` without asking, with a comment above naming the package that pins it and when to remove it (`# vite-plugin-pwa > workbox-build pins a glob with a known advisory, remove when workbox-build ships a patched one`). Check `pnpm audit` and the verification command again, and list every override in the report.
+- **`minimumReleaseAgeExclude`** — remove the entries that are stale (the version is no longer installed, or old enough) then run `pnpm install`: if it fails because of the release age, restore the entry. Never weaken the policy for a version that is still too young.
 - `pnpm dedupe` — collapse duplicate versions after updating.
 - **Deprecated packages** — flag any dep marked deprecated by its author, name the
   modern replacement (often a stdlib/native feature now), and propose the swap.
@@ -156,7 +177,7 @@ All of these are in scope:
 - **TypeScript `target`/`lib`** — bump when the minimum Node version rose.
 - **Stale files** — dead `package.json` scripts, orphan workflow files, config for tools
   no longer installed.
-- **CHANGELOG + VERSION** — record the update following the project's existing convention
+- **CHANGELOG + VERSION** — add the lines under the `###` heading already present in the `Unreleased` section, create that heading only when it is missing, and read the file again to check no heading appears twice. Record the update following the project's existing convention
   (check `CLAUDE.md`; some repos keep `VERSION` in sync with `package.json` and have a
   changelog generator CLI).
 
@@ -171,7 +192,7 @@ Verification command green. Then report:
 
 - What moved, grouped: deps / lint rules / CI / toolchain / extras.
 - **Pinned back** — package, target version, why, what broke.
-- **Decisions taken** — every rule interview answer.
+- **Decisions taken** — every rule interview answer, and every recorded decision applied without asking.
 - **Unverified** — CI changes, anything not covered by the check task.
 - Anything deliberately left alone.
 
@@ -181,13 +202,13 @@ Then **stop and wait for the green light.**
 
 Commit in logical groups — deps / lint rules / CI / toolchain — then push and open a PR
 whose body is the Phase 7 report. Then verify the real CI run on that PR with
-`gh run watch` (or `gh run list` + `gh run view --log-failed`). If CI is red, fix it and
+`gh run watch` (or `gh run list` + `gh run view --log-failed`). When a `gh pr ...` command fails with a network error (GraphQL connection reset), first check the real state (the command may have succeeded), then fall back to the REST API with `gh api`: create `POST repos/<owner>/<repo>/pulls`, merge `PUT repos/<owner>/<repo>/pulls/<n>/merge -f merge_method=squash`, delete a branch `DELETE repos/<owner>/<repo>/git/refs/heads/<branch>`, close `PATCH repos/<owner>/<repo>/pulls/<n> -f state=closed` (comment with `POST .../issues/<n>/comments`). Find the CI run of a push with `gh api repos/<owner>/<repo>/actions/runs?branch=<branch>` and match `head_sha`. If CI is red, fix it and
 report; the local check cannot catch workflow breakage.
 
 When CI is green, **ask** whether to merge. Never merge without an answer. If the user
-agrees, ask one follow-up question: **squash** the commits or **keep** them (merge commit
-or rebase, per the repo's allowed methods). Then merge with the chosen approach
-(`gh pr merge <n> --squash|--merge|--rebase --delete-branch`).
+agrees, merge with **squash** without asking again, it is the user's standing choice for every
+project (`gh pr merge <n> --squash --delete-branch`); ask for another method (merge commit or
+rebase, per the repo's allowed methods) only when the user says this project is different.
 
 ## Phase 9 — After merge
 
@@ -206,8 +227,11 @@ shows nothing that is not already merged. If that diff has real unmerged content
 branch and ask instead. Finish with `git fetch --prune` and `git branch -a` to confirm
 nothing stale is left.
 Then list the other open dependency-related PRs (Renovate / Dependabot,
-via `gh pr list`). Offer, in one question, to close the ones now superseded, with a short
-comment saying why. Never close without confirmation. When closing a PR this way, always
+via `gh pr list`). Close without asking the ones the merged PR supersedes, the user's standing
+choice for every project: a Renovate or Dependabot PR whose versions are all at or below what is now on
+the default branch, with the comment `Superseded by #<n>`. A bot PR that still holds something
+newer (Renovate rebases it onto the merged work and automerges what is left) stays open without asking, say so in the report. Any PR that is not from a bot is listed and asked about, never closed on your own.
+When closing a PR this way, always
 delete its branch too (`gh pr close <n> --delete-branch --comment "..."`, or
 `git push origin --delete <branch>` if already closed), then `git fetch --prune`: a closed
 PR's branch is never wanted.
