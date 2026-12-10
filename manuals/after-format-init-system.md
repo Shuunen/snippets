@@ -343,7 +343,7 @@ Setup Jackett :
 4. Edit the plugin, replace `API_KEY` with the one you copied, then save it
 5. In qBittorrent, go to Search > Search plugins > Install a new one, select the plugin file you just edited, then install it
 6. You should now see Jackett in the list of search engines, you can use it to search for torrents from the indexers you added in Jackett
-7. You may need to run `bash ~/Projects/github/snippets/src/dns-bench.sh` to check the best DNS server for your location, then update it in your network settings
+7. You may need to run `bun ~/Projects/github/snippets/src/dns-bench.cli.ts` to check the best DNS server for your location, then update it in your network settings
 8. Also use your flare solver local instance if any : `http://127.0.0.1:8191`
 9. Click on add indexers, filter by public and lang and select the ones you want, then add them all at once
 10. Redo the process with FR lang :p
