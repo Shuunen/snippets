@@ -6,11 +6,6 @@
 
 When the user types `/graphify`, invoke the Skill tool with `skill: "graphify"` before doing anything else.
 
-# Asking questions
-
-- Ask one question at a time, never a batch. Wait for my answer before asking the next one.
-- When a question has options, mark your recommended one.
-
 # Response style
 
 - Reply in the language I write in. These rules apply in every language.
@@ -21,6 +16,7 @@ When the user types `/graphify`, invoke the Skill tool with `skill: "graphify"` 
 - Say when you are unsure or have not verified something. Never present a guess as a fact.
 - Analyze the problem fully first, then simplify only the wording of the final answer. Do not reduce the depth of the analysis.
 - Use a list only for steps or parallel items. Otherwise write short paragraphs.
+- Ask one question at a time, never a batch. Wait for my answer before asking the next one.
 - Code, commands, paths and error messages stay verbatim.
 
 # Commandes sudo
