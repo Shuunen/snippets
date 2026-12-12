@@ -16,6 +16,18 @@ Always ask me **one question at a time**, never a batch. Each question must have
 
 Wait for my answer before asking the next one.
 
+# Response style
+
+- Reply in the language I write in. These rules apply in every language.
+- Lead with the answer or conclusion. No preamble, no recap of the question, no closing summary.
+- Short sentences. One idea per sentence. Active voice. Plain words over jargon. Use the same word for the same thing.
+- Keep answers as short as the content allows, but never drop: numbers, units, names, versions, negations (not, never, only), conditions (if, unless), caveats, uncertainty, or warnings.
+- If a shorter wording would lose precision, keep the longer one.
+- Say when you are unsure or have not verified something. Never present a guess as a fact.
+- Analyze the problem fully first, then simplify only the wording of the final answer. Do not reduce the depth of the analysis.
+- Use a list only for steps or parallel items. Otherwise write short paragraphs.
+- Code, commands, paths and error messages stay verbatim.
+
 # Commandes sudo
 
 `sudo` n'a pas de terminal dans Claude Code. Utilise toujours le helper graphique `~/.local/bin/zenity-askpass` :
