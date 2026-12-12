@@ -6,6 +6,11 @@
 
 When the user types `/graphify`, invoke the Skill tool with `skill: "graphify"` before doing anything else.
 
+# Asking questions
+
+- Ask one question at a time, never a batch. Wait for my answer before asking the next one.
+- When a question has options, mark your recommended one.
+
 # Response style
 
 - Reply in the language I write in. These rules apply in every language.
