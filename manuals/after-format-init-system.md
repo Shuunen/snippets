@@ -254,7 +254,7 @@ Install these deb :
 - [Stretchly](https://github.com/hovancik/stretchly/releases)
 
 ```bash
-sudo apt install -y neofetch btop git aria2 nano curl -y
+sudo apt install -y neofetch btop git aria2 nano curl hyperfine gh -y
 curl -o- https://raw.githubusercontent.com/nvm-sh/nvm/v0.40.4/install.sh | bash
 bash # reload shell to be able to invoke nvm
 nvm install --lts
@@ -355,14 +355,18 @@ Nice app to keep in mind :
 - [Boxy SVG](https://boxy-svg.com/) : simple & effective svg editor
 - [Breaktimer](https://breaktimer.app/) : break reminder & eye care
 - [BleachBit](https://flathub.org/en/apps/org.bleachbit.BleachBit) : system cleaner
+- [Colorsmith](https://flathub.org/en/apps/com.ktechpit.colorsmith) : color picker, gradient maker & palette manager
 - [Czkawka](https://github.com/qarmin/czkawka/releases/) : duplicate finder & cleaner
 - [Coucou](https://github.com/Louis-CFM/coucou) : ai companion
+- [DB Browser for SQLite](https://flathub.org/en/apps/org.sqlitebrowser.sqlitebrowser) : SQLite database explorer & editor
 - [Digikam](https://www.digikam.org/) : photo collection manager
 - [Electorrent](https://github.com/tympanix/Electorrent) : remote torrent gui
 - [Espanso](https://espanso.org/) : great cross platform text expander [deb](https://github.com/espanso/espanso/releases/download/v2.3.0/espanso-debian-x11-amd64.deb)
 - [Filebot](https://www.filebot.net/) : rename & organize movie/tv shows files
+- [FileZilla](https://filezilla-project.org/) : FTP / SFTP client
 - [FontBase](https://fontba.se/downloads/linux) : font manager
 - [FontFinder](https://github.com/mmstick/fontfinder) : font viewer & manager, install fonts from google fonts
+- [FreeFileSync](https://freefilesync.org/) : folder comparison & synchronization
 - [FSearch](https://github.com/cboxdoerfer/fsearch) : ultra fast search
 - [Gdevelop](https://gdevelop.io/) : game development tool
 - [GPU Screen Recorder](https://flathub.org/en/apps/com.dec05eba.gpu_screen_recorder) : GPU accelerated screen recorder
@@ -374,14 +378,19 @@ Nice app to keep in mind :
 - [MetaGrabber](https://github.com/andreaswilli/meta-grabber/releases) : get metadata from videos
 - [Picard](https://picard.musicbrainz.org/) : music tagger
 - [Pinta](https://flathub.org/en/apps/com.github.PintaProject.Pinta) : simple & effective image editor
+- [Plex Desktop](https://flathub.org/en/apps/tv.plex.PlexDesktop) : media server client
 - [Recoll](https://www.recoll.org/) : desktop gui indexer and search engine
+- [RustDesk](https://github.com/rustdesk/rustdesk) : open source remote desktop, TeamViewer alternative
+- [Rusty Teams](https://github.com/danieldaeschle/rusty-teams) : a fast, native Microsoft Teams chat client
 - [Spek](https://github.com/alexkay/spek) : audio spectrum analyzer
 - [Stacer](https://github.com/oguzhaninan/Stacer/releases?ref=itsfoss.com) : system cleaner, optimizer, monitoring
+- [System Monitoring Center](https://flathub.org/en/apps/io.github.hakandundar34coding.system-monitoring-center) : task manager like system monitor
 - [Teams for Linux](https://github.com/IsmaelMartinez/teams-for-linux) : unofficial teams client
 - [ULauncher](https://ulauncher.io) : great app launcher
 - [ULauncher Adwaita-gtk4](https://github.com/lighttigerXIV/ulauncher-adwaita-gtk4) : great dark theme for ULauncher
 - [ULauncher Custom Scripts](https://github.com/NastuzziSamy/ulauncher-custom-scripts) : allow to run custom scripts from ULauncher
 - [Upscayl](https://github.com/upscayl/upscayl) : great image upscale tool
 - [Xmind](https://flathub.org/en/apps/net.xmind.XMind) : mind mapping tool
+- [ZapFast](https://github.com/crmne/zapfast) : a fast, native WhatsApp client in Rust and egui
 
 </details>
