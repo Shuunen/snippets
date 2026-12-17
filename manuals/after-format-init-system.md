@@ -359,6 +359,7 @@ Nice app to keep in mind :
 - [Czkawka](https://github.com/qarmin/czkawka/releases/) : duplicate finder & cleaner
 - [Coucou](https://github.com/Louis-CFM/coucou) : ai companion
 - [DB Browser for SQLite](https://flathub.org/en/apps/org.sqlitebrowser.sqlitebrowser) : SQLite database explorer & editor
+- [DeskDive](https://github.com/lymvista/DeskDive) : control your desktop with text or voice, also a stdio MCP server
 - [Digikam](https://www.digikam.org/) : photo collection manager
 - [Electorrent](https://github.com/tympanix/Electorrent) : remote torrent gui
 - [Espanso](https://espanso.org/) : great cross platform text expander [deb](https://github.com/espanso/espanso/releases/download/v2.3.0/espanso-debian-x11-amd64.deb)
