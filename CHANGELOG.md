@@ -11,6 +11,7 @@ All notable changes to this project will be documented in this file.
 
 ### Changed
 
+- Update dependencies (wrap-ansi 11, typescript 7.1, oxlint 1.98, vitest 5.1.2, turbo 2.11.17, pnpm 12.30.1), Node 26.15.1 in `.nvmrc`, drop the stale knip release-age exclusion; turn off `vitest/padding-around-all` and `vitest/padding-around-expect-groups` (they contradict the no-blank-lines-in-tests rule), fix the other new oxlint rules
 - vscode settings backup: markdown files open in the preview editor
 - claude settings backup: allows the `rtk grep` command and drops a leftover gstack marker from a hook
 - fix-projects skill backup: skips the nitpick checks
