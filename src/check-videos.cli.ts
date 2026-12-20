@@ -34,8 +34,8 @@ const regex = {
 
 /**
  * Detect if a video should be renamed
- * @param actual The actual name of the video
- * @param expected The expected name
+ * @param actual - The actual name of the video
+ * @param expected - The expected name
  * @returns true if the video should be renamed
  */
 function shouldRename(actual = '', expected = '') {
@@ -135,7 +135,7 @@ const utils = {
   },
   /**
    * Check if a video is HDR
-   * @param video the video stream
+   * @param video - the video stream
    * @returns {boolean} true if the video is HDR
    */
   isHdrVideo: (video: FfProbeOutputStream | undefined) => {
@@ -148,7 +148,7 @@ const utils = {
   },
   /**
    * List the files in a directory
-   * @param filepath The directory to list
+   * @param filepath - The directory to list
    * @returns the list of files in the directory
    */
   listFiles: (filepath: string): Promise<string[]> =>
@@ -174,8 +174,8 @@ const utils = {
     }),
   /**
    * Set the title of a video in its metadata
-   * @param filepath The filepath of the video
-   * @param filename The filename of the video
+   * @param filepath - The filepath of the video
+   * @param filename - The filename of the video
    */
   setVideoTitle: async (filepath: string, filename: string) => {
     if (filepath.includes('.mp4') || filepath.includes('.avi')) return
@@ -296,7 +296,7 @@ class CheckVideos {
   /**
    * Check FPS conditions
    * @param meta - expects {fps:number}
-   * @param entry the video entry
+   * @param entry - the video entry
    * @returns true if a problem was detected
    */
   public checkFps(meta: { fps: number }, entry: string) {
@@ -312,7 +312,7 @@ class CheckVideos {
   }
   /**
    * Add a video to the list of detected videos
-   * @param type The type of problem detected
+   * @param type - The type of problem detected
    * @param entry
    * @param value
    */

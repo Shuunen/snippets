@@ -71,7 +71,7 @@ export function isExecutable(mode: number): boolean {
 
 /**
  * Tell if the content avoids process.argv, process.argv[1] stays allowed as it only tells if the cli is the entry point
- * @param content the file content
+ * @param content - the file content
  * @returns true when process.argv is not read
  */
 export function hasNoProcessArgv(content: string): boolean {

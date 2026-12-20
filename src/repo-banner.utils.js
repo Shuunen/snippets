@@ -7,9 +7,9 @@ export const logger = new Logger({ willOutputToConsole: process.env.NODE_ENV !==
 
 /**
  * Replace a placeholder in a string and check if it was replaced
- * @param {string} string The string to replace in
- * @param {RegExp} regex The regex to replace
- * @param {string} replacement The replacement
+ * @param {string} string - The string to replace in
+ * @param {RegExp} regex - The regex to replace
+ * @param {string} replacement - The replacement
  * @returns The replaced string
  * @example replaceAndCheck('Hello world !', /world/gu, 'there') // 'Hello there !'
  */
@@ -24,9 +24,9 @@ export function replaceAndCheck(string, regex, replacement) {
 
 /**
  * Replace a placeholder in a string and check if it was replaced via an identifier
- * @param {string} string The string to replace in
- * @param {string} id The identifier to replace
- * @param {string} replacement The replacement
+ * @param {string} string - The string to replace in
+ * @param {string} id - The identifier to replace
+ * @param {string} replacement - The replacement
  * @returns The replaced string
  */
 export function replaceAndCheckById(string, id, replacement) {
@@ -36,7 +36,7 @@ export function replaceAndCheckById(string, id, replacement) {
 
 /**
  * Escape the characters that are not allowed in XML text content
- * @param {string} text The text to escape
+ * @param {string} text - The text to escape
  * @returns The escaped text
  * @example escapeXml('Tom & Jerry') // 'Tom &amp; Jerry'
  */
@@ -46,8 +46,8 @@ export function escapeXml(text) {
 
 /**
  * File reading
- * @param {string} relativeFilepath The relative path to the file
- * @param folderPath the folder path
+ * @param {string} relativeFilepath - The relative path to the file
+ * @param folderPath - the folder path
  * @returns The file content
  */
 export function safeRead(relativeFilepath, folderPath = process.cwd()) {
@@ -73,7 +73,7 @@ const regex = {
 
 /**
  * Extract data
- * @param folderPath the folder to extract data from
+ * @param folderPath - the folder to extract data from
  * @returns {{ color: string, description: string, name: string, scope: string }} the extracted data with color, description, name, and scope
  */
 export function extractData(folderPath = process.cwd()) {

@@ -50,21 +50,27 @@ const samples = [
 
 for (const { input, output, title } of samples) {
   const actual = new HtmlReporter(input)
+
   test(`html-report ${title} attr`, () => {
     expect(actual.attr).toBe(output.attr)
   })
+
   test(`html-report ${title} css`, () => {
     expect(actual.css).toBe(output.css)
   })
+
   test(`html-report ${title} styles`, () => {
     expect(actual.styles).toBe(output.styles)
   })
+
   test(`html-report ${title} tags`, () => {
     expect(actual.tags).toBe(output.tags)
   })
+
   test(`html-report ${title} text`, () => {
     expect(actual.text).toBe(output.text)
   })
+
   test(`html-report ${title} total`, () => {
     expect(actual.total).toBe(output.total)
   })

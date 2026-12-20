@@ -14,7 +14,7 @@ const regex = {
 }
 
 /**
- * @param {Partial<FfProbeOutput>?} ffProbeOutput output from ffprobe
+ * @param {Partial<FfProbeOutput>?} ffProbeOutput - output from ffprobe
  * @returns {Metadata} parsed metadata with duration, height, size and title
  */
 export function parseVideoMetadata(ffProbeOutput) {
@@ -30,9 +30,9 @@ export function parseVideoMetadata(ffProbeOutput) {
 }
 
 /**
- * @param {number} modulo in seconds
- * @param {number} minutesBase in minutes
- * @param {number} secondsBase in seconds
+ * @param {number} modulo - in seconds
+ * @param {number} minutesBase - in minutes
+ * @param {number} secondsBase - in seconds
  * @returns {Target[]} targets with minutes and seconds
  */
 export function getTargets(modulo, minutesBase, secondsBase) {
@@ -56,7 +56,7 @@ export function getTargets(modulo, minutesBase, secondsBase) {
 
 /**
  * Parse user input to extract the targeted time(s)
- * @param {string} userInput string like "12", "12+-1" or "2106+-2"
+ * @param {string} userInput - string like "12", "12+-1" or "2106+-2"
  * @returns {Target[]} like [{ minutes: 0, seconds: 12 }], [{minutes: 0, seconds: 11}, {minutes: 0, seconds: 12}, {minutes: 0, seconds: 13}] or [{minutes: 21, seconds: 4}, {minutes: 21, seconds: 5}, {minutes: 21, seconds: 6},{minutes: 21, seconds: 7}, {minutes: 21, seconds: 8}]
  */
 export function parseUserInput(userInput) {
@@ -71,7 +71,7 @@ export function parseUserInput(userInput) {
 }
 
 /**
- * @param {number} seconds in seconds
+ * @param {number} seconds - in seconds
  * @returns {string} readable duration like "00h00m12s"
  */
 export function readableDuration(seconds) {
@@ -80,7 +80,7 @@ export function readableDuration(seconds) {
 }
 
 /**
- * @param {number} size in bytes
+ * @param {number} size - in bytes
  * @returns {string} readable size like "1,2go" or "123mo"
  */
 export function readableSize(size) {
@@ -95,8 +95,8 @@ export function readableSize(size) {
 }
 
 /**
- * @param {number} totalSeconds in seconds
- * @param {Metadata} metadata metadata
+ * @param {number} totalSeconds - in seconds
+ * @param {Metadata} metadata - metadata
  * @returns {string} screenshot filename
  */
 export function getScreenshotFilename(totalSeconds, metadata) {
@@ -108,7 +108,7 @@ export function getScreenshotFilename(totalSeconds, metadata) {
 }
 
 /**
- * @param {Task} task task with screenPath, totalSeconds and videoPath
+ * @param {Task} task - task with screenPath, totalSeconds and videoPath
  * @returns {string} ffmpeg command to take a screenshot
  */
 export function getFfmpegCommand(task) {

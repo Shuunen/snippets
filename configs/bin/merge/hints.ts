@@ -5,7 +5,7 @@ const { minHintGap } = layout
 
 /**
  * Render one hint as a colored key badge followed by a dim description
- * @param hint the hint to render
+ * @param hint - the hint to render
  * @returns the rendered hint
  */
 function formatHint(hint: Hint): string {
@@ -16,8 +16,8 @@ function formatHint(hint: Hint): string {
 /**
  * Space a row of already-rendered parts evenly across a target width (like CSS space-between),
  * so it spans the full width instead of sitting packed on the left
- * @param parts the rendered parts, in order
- * @param totalWidth the width to span
+ * @param parts - the rendered parts, in order
+ * @param totalWidth - the width to span
  * @returns the spaced-out line
  */
 export function spaceBetween(parts: string[], totalWidth: number): string {
@@ -32,7 +32,7 @@ export function spaceBetween(parts: string[], totalWidth: number): string {
 
 /**
  * Find each column's widest rendered hint across both hint rows, so badges line up vertically
- * @param rows the hint rows, each with the same number of columns
+ * @param rows - the hint rows, each with the same number of columns
  * @returns each column's width
  */
 function computeHintColumnWidths(rows: Hint[][]): number[] {
@@ -41,9 +41,9 @@ function computeHintColumnWidths(rows: Hint[][]): number[] {
 
 /**
  * Render one row of hints, each cell padded to its shared column width so both rows align
- * @param row the row's hints, in column order
- * @param columnWidths each column's width
- * @param totalWidth the width to span
+ * @param row - the row's hints, in column order
+ * @param columnWidths - each column's width
+ * @param totalWidth - the width to span
  * @returns the rendered row
  */
 function renderHintRow(row: Hint[], columnWidths: number[], totalWidth: number): string {
@@ -56,8 +56,8 @@ function renderHintRow(row: Hint[], columnWidths: number[], totalWidth: number):
 /**
  * Build the two rows of keybinding hints, column-aligned and spaced across a given total width,
  * under a thin divider
- * @param totalWidth the width to span
- * @param wrapEnabled whether wrapping is currently on
+ * @param totalWidth - the width to span
+ * @param wrapEnabled - whether wrapping is currently on
  * @returns the divider and the two hint rows
  */
 export function buildHints(totalWidth: number, wrapEnabled: boolean): string[] {

@@ -39,7 +39,7 @@ async function beep() {
 
 /**
  * Log a message depending on the watch mode
- * @param {string} message the message to log
+ * @param {string} message - the message to log
  */
 function log(message) {
   if (willWatch) {
@@ -51,7 +51,7 @@ function log(message) {
 
 /**
  * Update the clipboard content
- * @param {string} content the content to copy to clipboard
+ * @param {string} content - the content to copy to clipboard
  */
 async function updateClipboard(content) {
   log(`will copy this to clipboard :\n---\n${content}\n---`)
@@ -62,7 +62,7 @@ async function updateClipboard(content) {
 
 /**
  * Hash a string
- * @param {string} input the input to hash
+ * @param {string} input - the input to hash
  * @returns {number} the hash sum
  */
 function hash(input) {

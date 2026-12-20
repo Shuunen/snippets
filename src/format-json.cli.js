@@ -10,7 +10,7 @@ cli.usage('<file or folder>').help()
 const { args, options } = cli.parse()
 
 /**
- * @param {string} filePath the filepath
+ * @param {string} filePath - the filepath
  */
 function formatFile(filePath) {
   const jsonIn = readFileSync(filePath, 'utf8')
@@ -19,7 +19,7 @@ function formatFile(filePath) {
 }
 
 /**
- * @param {string} folderPath the folder path
+ * @param {string} folderPath - the folder path
  * @returns the files
  */
 function getFiles(folderPath) {

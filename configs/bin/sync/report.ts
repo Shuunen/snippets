@@ -18,7 +18,7 @@ export type RunSummary = {
 
 /**
  * Build the closing message for a run : what happened, and what the user still has to do about it
- * @param summary what the run ended up doing
+ * @param summary - what the run ended up doing
  * @returns the lines to print, in order
  */
 export function summarize(summary: RunSummary): string[] {

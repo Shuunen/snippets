@@ -19,7 +19,7 @@ export function clearLastRender() {
  * appears half-drawn, and the height comes from the frame itself instead of from counting
  * console.log calls — which used to require patching console.log globally, since Bun's console
  * doesn't go through process.stdout.write
- * @param lines the frame's rows, top to bottom
+ * @param lines - the frame's rows, top to bottom
  */
 export function draw(lines: string[]) {
   process.stdout.write(`${lines.join('\n')}\n`)

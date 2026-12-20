@@ -69,7 +69,7 @@ const palMinHeight = 500
 
 /**
  * Detect the resolution written in a file name
- * @param name the file name
+ * @param name - the file name
  * @returns the height like 1080, or undefined if not written
  */
 export function qualityFromName(name: string) {
@@ -80,8 +80,8 @@ export function qualityFromName(name: string) {
 
 /**
  * Convert the real size of a video to a standard resolution
- * @param width the video width in pixels
- * @param height the video height in pixels
+ * @param width - the video width in pixels
+ * @param height - the video height in pixels
  * @returns the closest standard height like 1080
  */
 export function qualityFromSize(width: number, height: number) {
@@ -92,7 +92,7 @@ export function qualityFromSize(width: number, height: number) {
 }
 
 /**
- * @param output the stdout of ffprobe with csv=p=0 output
+ * @param output - the stdout of ffprobe with csv=p=0 output
  * @returns the width and height, or undefined if the output is not readable
  */
 export function parseProbe(output: string) {
@@ -102,7 +102,7 @@ export function parseProbe(output: string) {
 }
 
 /**
- * @param qualities the resolutions found
+ * @param qualities - the resolutions found
  * @returns the resolutions sorted from the best, without duplicates
  */
 export function sortQualities(qualities: number[]) {
@@ -110,7 +110,7 @@ export function sortQualities(qualities: number[]) {
 }
 
 /**
- * @param qualities the resolutions found
+ * @param qualities - the resolutions found
  * @returns the text to display
  * @example formatQualities([720, 1080, 720]) // '1080p · 720p'
  */
@@ -139,7 +139,7 @@ const regex = {
 
 /**
  * Parse the content of the catalog-media.env file
- * @param content the env file content
+ * @param content - the env file content
  * @returns the folders to scan
  */
 export function parseEnv(content: string) {
@@ -161,8 +161,8 @@ export function parseEnv(content: string) {
 
 /**
  * Translate a smb:// url to the path where gvfs mounts it, leave any other path untouched
- * @param value the folder from the env file
- * @param uid the id of the current user, used in the gvfs mount path
+ * @param value - the folder from the env file
+ * @param uid - the id of the current user, used in the gvfs mount path
  * @returns the path to read on this machine
  * @example resolveDir('smb://my-nas.local/movies/good/', 1000) // '/run/user/1000/gvfs/smb-share:server=my-nas.local,share=movies/good'
  */
@@ -176,7 +176,7 @@ export function resolveDir(value: string, uid: number) {
 
 /**
  * Check if a file or folder name should be skipped (hidden, recycle bin, ...)
- * @param name the file or folder name
+ * @param name - the file or folder name
  * @returns true if it should be skipped
  */
 export function isIgnoredName(name: string) {
@@ -184,7 +184,7 @@ export function isIgnoredName(name: string) {
 }
 
 /**
- * @param name a file name
+ * @param name - a file name
  * @returns true if the file is a video
  */
 export function isVideoFile(name: string) {
@@ -192,7 +192,7 @@ export function isVideoFile(name: string) {
 }
 
 /**
- * @param xml the text to decode
+ * @param xml - the text to decode
  * @returns the text without xml entities
  */
 function decodeXml(xml: string) {
@@ -207,8 +207,8 @@ function decodeXml(xml: string) {
 }
 
 /**
- * @param xml the xml content
- * @param name the tag name
+ * @param xml - the xml content
+ * @param name - the tag name
  * @returns the text of every non-empty tag with this name
  */
 function readTags(xml: string, name: string) {
@@ -218,7 +218,7 @@ function readTags(xml: string, name: string) {
 
 /**
  * Parse a tinyMediaManager movie or tvshow nfo file
- * @param xml the nfo content
+ * @param xml - the nfo content
  * @returns the useful fields
  */
 export function parseNfo(xml: string): Nfo {
@@ -240,7 +240,7 @@ export function parseNfo(xml: string): Nfo {
 
 /**
  * Guess the title and year from a release name or a folder name, used when there is no nfo
- * @param name the file or folder name, without extension
+ * @param name - the file or folder name, without extension
  * @returns the title and the year if found
  * @example parseTitle('A.Life.Less.Ordinary.1997.1080p.BluRay.x265-RARBG') // { title: 'A Life Less Ordinary', year: '1997' }
  */
@@ -253,7 +253,7 @@ export function parseTitle(name: string) {
 }
 
 /**
- * @param title the title to compare
+ * @param title - the title to compare
  * @returns a lowercase title without accents, spaces or punctuation
  */
 export function normalizeTitle(title: string) {
@@ -265,8 +265,8 @@ export function normalizeTitle(title: string) {
 
 /**
  * Pick a few items spread over the whole list
- * @param list the items
- * @param nb how many items to pick at most
+ * @param list - the items
+ * @param nb - how many items to pick at most
  * @returns the picked items, first and last included
  */
 export function sampleEvenly<Item>(list: Item[], nb: number) {
@@ -276,7 +276,7 @@ export function sampleEvenly<Item>(list: Item[], nb: number) {
 }
 
 /**
- * @param files the video file names of a tv show
+ * @param files - the video file names of a tv show
  * @returns the number of seasons (if the names tell) and of episodes
  */
 export function countEpisodes(files: string[]) {
@@ -285,7 +285,7 @@ export function countEpisodes(files: string[]) {
 }
 
 /**
- * @param videoName the movie file name
+ * @param videoName - the movie file name
  * @returns the poster file names tinyMediaManager can have written next to it, by priority
  */
 export function moviePosterNames(videoName: string) {
@@ -298,7 +298,7 @@ export const tvPosterNames = ['poster.jpg', 'poster.png']
 
 /**
  * Keep one entry by title, the one with the best quality, the first one wins a tie
- * @param entries the entries, in the order of the folders in the env file
+ * @param entries - the entries, in the order of the folders in the env file
  * @returns the entries without duplicates
  */
 export function keepBestCopies(entries: CatalogEntry[]) {
@@ -312,9 +312,9 @@ export function keepBestCopies(entries: CatalogEntry[]) {
 
 /**
  * Run an async function on every item, with a limited number running at the same time
- * @param items the items
- * @param limit how many to run at the same time
- * @param run the function to run on each item
+ * @param items - the items
+ * @param limit - how many to run at the same time
+ * @param run - the function to run on each item
  * @returns the results, in the same order as the items
  */
 export async function mapLimit<Item, Result>(items: Item[], limit: number, run: (item: Item) => Promise<Result>) {
@@ -333,8 +333,8 @@ export async function mapLimit<Item, Result>(items: Item[], limit: number, run: 
 }
 
 /**
- * @param entry a movie or tv show
- * @param img the base64 AVIF poster
+ * @param entry - a movie or tv show
+ * @param img - the base64 AVIF poster
  * @returns the data used by the html page
  */
 export function toCatalogItem(entry: CatalogEntry, img?: string): CatalogItem {
@@ -355,8 +355,8 @@ export function toCatalogItem(entry: CatalogEntry, img?: string): CatalogItem {
 
 /**
  * Put the catalog data in the html template
- * @param template the html template, with a __DATA__ placeholder
- * @param catalog the movies and tv shows, with the date they are produced, shown at the top of the page
+ * @param template - the html template, with a __DATA__ placeholder
+ * @param catalog - the movies and tv shows, with the date they are produced, shown at the top of the page
  * @returns the standalone html page
  */
 export function renderCatalog(template: string, catalog: { generated: Date; movies: CatalogItem[]; shows: CatalogItem[] }) {
@@ -404,7 +404,7 @@ const uid = process.getuid?.() ?? 0
 let probes: Record<string, [number, number] | 0> = {}
 
 /**
- * @param file a file path
+ * @param file - a file path
  * @returns a key that changes when the file changes
  */
 async function fileKey(file: string) {
@@ -414,7 +414,7 @@ async function fileKey(file: string) {
 
 /**
  * Read the width and height of a video, with ffprobe, remembered in the cache
- * @param video the video path
+ * @param video - the video path
  * @returns the standard resolution like 1080, or undefined if unreadable
  */
 async function probeQuality(video: string) {
@@ -433,7 +433,7 @@ async function probeQuality(video: string) {
 }
 
 /**
- * @param video the video path
+ * @param video - the video path
  * @returns the resolution from the file name, else from the video itself
  */
 async function getQuality(video: string) {
@@ -441,7 +441,7 @@ async function getQuality(video: string) {
 }
 
 /**
- * @param folder the folder to scan
+ * @param folder - the folder to scan
  * @returns every file below this folder, hidden and ignored folders excluded
  */
 async function walk(folder: string): Promise<string[]> {
@@ -458,7 +458,7 @@ async function walk(folder: string): Promise<string[]> {
 }
 
 /**
- * @param file a file path
+ * @param file - a file path
  * @returns the content, or undefined if the file can not be read
  */
 function readText(file: string) {
@@ -467,7 +467,7 @@ function readText(file: string) {
 
 /**
  * Find movies in a folder, each video has its nfo and poster next to it
- * @param folder the folder to scan
+ * @param folder - the folder to scan
  * @returns the movies found
  */
 async function scanMovies(folder: string) {
@@ -490,7 +490,7 @@ async function scanMovies(folder: string) {
 
 /**
  * Find the tv shows in a folder, one sub folder per show
- * @param folder the folder to scan
+ * @param folder - the folder to scan
  * @returns the tv shows found
  */
 async function scanTvShows(folder: string) {
@@ -516,7 +516,7 @@ async function scanTvShows(folder: string) {
 
 /**
  * Shrink a poster to a small AVIF, lowering the quality until it is light enough, remembered in the cache
- * @param poster the poster path
+ * @param poster - the poster path
  * @returns the AVIF as base64
  */
 async function encodePoster(poster: string) {
@@ -538,7 +538,7 @@ async function encodePoster(poster: string) {
 }
 
 /**
- * @param entries the movies or tv shows, in the order of the folders
+ * @param entries - the movies or tv shows, in the order of the folders
  * @returns the data for the html page
  */
 function toItems(entries: CatalogEntry[]) {

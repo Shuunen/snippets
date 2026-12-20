@@ -8,7 +8,7 @@ import { isDconf, readDconf, writeDconf } from './dconf'
 
 /**
  * Read a local text file, or dump a dconf folder when the path is a dconf pseudo path
- * @param filepath the file path
+ * @param filepath - the file path
  * @returns the text content
  */
 /* v8 ignore next */
@@ -23,7 +23,7 @@ const regexes = {
 
 /**
  * Get the filename from a filepath, whichever slash style it uses
- * @param filepath the filepath to get the filename from
+ * @param filepath - the filepath to get the filename from
  * @returns the filename
  * @example filename('C:\\Users\\me\\file.txt') // 'file.txt'
  */
@@ -33,7 +33,7 @@ export function filename(filepath = ''): string {
 
 /**
  * Convert carriage return to unix line endings
- * @param content the content to be processed
+ * @param content - the content to be processed
  * @returns the processed content with unix line endings
  */
 export function useUnixCarriageReturn(content: string): string {
@@ -42,9 +42,9 @@ export function useUnixCarriageReturn(content: string): string {
 
 /**
  * Normalize a filepath with slash style
- * @param filepath the filepath
- * @param shouldUseTilde use tilde will replace the home directory with ~
- * @param home the home directory path
+ * @param filepath - the filepath
+ * @param shouldUseTilde - use tilde will replace the home directory with ~
+ * @param home - the home directory path
  * @returns the normalized path
  */
 export function normalizePathWithSlash(filepath: string, shouldUseTilde = false, home = homeDir()): string {
@@ -54,8 +54,8 @@ export function normalizePathWithSlash(filepath: string, shouldUseTilde = false,
 
 /**
  * Copy a file, creating the destination folder if needed
- * @param source the source file
- * @param destination the destination file, created or overwritten
+ * @param source - the source file
+ * @param destination - the destination file, created or overwritten
  * @returns true if the copy succeeded
  */
 /* v8 ignore next */
@@ -90,8 +90,8 @@ export async function copy(source: string, destination: string): Promise<boolean
  * Write content to a file without ever leaving it truncated : write to a sibling temp file first,
  * then atomically rename it into place, so a crash or interrupt mid-write can only ever leave the
  * previous, complete content behind. The permissions of an existing file (like its executable bit) are kept
- * @param filepath the destination file
- * @param content the content to write
+ * @param filepath - the destination file
+ * @param content - the content to write
  */
 /* v8 ignore next */
 export async function writeAtomic(filepath: string, content: string): Promise<void> {

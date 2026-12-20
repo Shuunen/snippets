@@ -90,9 +90,9 @@ export type Settings = { debug: boolean; domains: string[]; testsPerDomain: numb
 
 /**
  * Say what has to be tested
- * @param options the options of the command line
- * @param options.debug true to show every query
- * @param options.fast true to test every server once with google.com only
+ * @param options - the options of the command line
+ * @param options.debug - true to show every query
+ * @param options.fast - true to test every server once with google.com only
  * @returns the settings
  */
 export function parseArguments(options: { debug?: boolean; fast?: boolean }): Settings {
@@ -106,7 +106,7 @@ export function parseArguments(options: { debug?: boolean; fast?: boolean }): Se
 
 /**
  * Give the first IPv4 address, IPv6 servers are not tested yet
- * @param servers the DNS servers configured on this machine
+ * @param servers - the DNS servers configured on this machine
  * @returns the address or undefined
  */
 export function pickLocalDns(servers: readonly string[]) {
@@ -115,7 +115,7 @@ export function pickLocalDns(servers: readonly string[]) {
 
 /**
  * Give the address of this machine on the first active IPv4 network
- * @param interfaces the network interfaces
+ * @param interfaces - the network interfaces
  * @returns the address or undefined
  */
 export function pickPrivateIp(interfaces: NodeJS.Dict<NetworkInterfaceInfo[]>) {
@@ -128,8 +128,8 @@ export function pickPrivateIp(interfaces: NodeJS.Dict<NetworkInterfaceInfo[]>) {
 
 /**
  * List the servers to test : the local DNS first, then the others alphabetically
- * @param servers the servers by name
- * @param localIp the DNS configured on this machine, ignored when it is already in the list
+ * @param servers - the servers by name
+ * @param localIp - the DNS configured on this machine, ignored when it is already in the list
  * @returns the servers in the order of the test
  */
 export function buildServers(servers: Readonly<Record<string, string>>, localIp?: string): Server[] {
@@ -142,8 +142,8 @@ export function buildServers(servers: Readonly<Record<string, string>>, localIp?
 
 /**
  * Build a DNS query asking the A records of a domain
- * @param domain the domain like google.com
- * @param id the id of the query, between 0 and 65535
+ * @param domain - the domain like google.com
+ * @param id - the id of the query, between 0 and 65535
  * @returns the bytes to send
  */
 export function buildQuery(domain: string, id: number) {
@@ -154,8 +154,8 @@ export function buildQuery(domain: string, id: number) {
 
 /**
  * Tell if a DNS response is a valid answer to our query
- * @param response the bytes received
- * @param id the id of the query
+ * @param response - the bytes received
+ * @param id - the id of the query
  * @returns ok when there is at least one answer, with the reason
  */
 export function parseResponse(response: Uint8Array, id: number) {
@@ -171,11 +171,11 @@ export function parseResponse(response: Uint8Array, id: number) {
 
 /**
  * Resolve a domain with one DNS server, using a raw UDP query so it works without dig
- * @param ip the DNS server
- * @param domain the domain to resolve
- * @param options the port and the timeout, to test against a local server
- * @param options.port the port of the DNS server
- * @param options.timeoutMs the duration after which the query is a failure
+ * @param ip - the DNS server
+ * @param domain - the domain to resolve
+ * @param options - the port and the timeout, to test against a local server
+ * @param options.port - the port of the DNS server
+ * @param options.timeoutMs - the duration after which the query is a failure
  * @returns the result, never throws
  */
 export async function queryDns(ip: string, domain: string, options: { port?: number; timeoutMs?: number } = {}): Promise<QueryResult> {
@@ -199,7 +199,7 @@ export async function queryDns(ip: string, domain: string, options: { port?: num
 
 /**
  * Give the middle value of some times, one slow query does not skew it like it does with an average
- * @param values the times in milliseconds
+ * @param values - the times in milliseconds
  * @returns the median, undefined when there is no value
  */
 export function median(values: readonly number[]) {
@@ -221,9 +221,9 @@ type Context = { options: BenchOptions; server: Server }
 
 /**
  * Run the remaining queries of a server one after the other
- * @param context the server to test, how to query, how long to wait, who to tell
- * @param tasks the queries left to do
- * @param progress what happened so far
+ * @param context - the server to test, how to query, how long to wait, who to tell
+ * @param tasks - the queries left to do
+ * @param progress - what happened so far
  * @returns what happened, the queries skipped when giving up are failures
  */
 async function runTasks(context: Context, tasks: readonly Task[], progress: Progress): Promise<Progress> {
@@ -244,9 +244,9 @@ async function runTasks(context: Context, tasks: readonly Task[], progress: Prog
 
 /**
  * Test one server with every domain, a server answering nothing is abandoned after a few failures instead of waiting for every timeout
- * @param server the server to test
- * @param domains the domains to resolve
- * @param options how to query, how long to wait, who to tell
+ * @param server - the server to test
+ * @param domains - the domains to resolve
+ * @param options - how to query, how long to wait, who to tell
  * @returns the median times and the failures
  */
 export async function benchServer(server: Server, domains: readonly string[], options: BenchOptions): Promise<ServerResult> {

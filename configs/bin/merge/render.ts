@@ -27,7 +27,7 @@ export type BlockContext = {
 /**
  * Wash a string with a subtle highlight background, to mark it as part of the selected block
  * without the harshness of a fully-saturated background color
- * @param text the text to highlight
+ * @param text - the text to highlight
  * @returns the highlighted text
  */
 function highlightBackground(text: string): string {
@@ -36,7 +36,7 @@ function highlightBackground(text: string): string {
 
 /**
  * Split the terminal width between the two boxes' content areas, leaving room for their borders and the gap
- * @param terminalWidth the current terminal width, in columns
+ * @param terminalWidth - the current terminal width, in columns
  * @returns the content width of each box (borders excluded)
  */
 export function computeColumnWidths(terminalWidth: number): ColumnWidths {
@@ -48,7 +48,7 @@ export function computeColumnWidths(terminalWidth: number): ColumnWidths {
 
 /**
  * Shorten a path under the home directory to a ~-prefixed one, for a shorter box title
- * @param filepath the path to shorten
+ * @param filepath - the path to shorten
  * @returns the shortened path
  */
 export function shortenPath(filepath: string): string {
@@ -59,8 +59,8 @@ export function shortenPath(filepath: string): string {
 /**
  * Truncate a title to a width, keeping both its start (e.g. the drive/home root) and its end
  * (e.g. the filename and any status suffix) visible, eliding the middle when it doesn't fit
- * @param title the title to truncate
- * @param width the max visible width
+ * @param title - the title to truncate
+ * @param width - the max visible width
  * @returns the truncated title
  */
 export function truncateTitle(title: string, width: number): string {
@@ -74,9 +74,9 @@ export function truncateTitle(title: string, width: number): string {
 /**
  * Build a box's top border, with its title embedded, highlighted when it's the pending choice,
  * and marked (modified) once something in this session will change it
- * @param title the box's title
- * @param contentWidth the box's inner content width
- * @param state whether this box is the pending choice, and/or already modified
+ * @param title - the box's title
+ * @param contentWidth - the box's inner content width
+ * @param state - whether this box is the pending choice, and/or already modified
  * @returns the top border line
  */
 export function boxTopLine(title: string, contentWidth: number, state: { isHighlighted: boolean; isModified: boolean }): string {
@@ -92,7 +92,7 @@ export function boxTopLine(title: string, contentWidth: number, state: { isHighl
  * Build one bordered, gap-separated row of the two boxes, optionally washed with a subtle
  * background on both sides to mark it as the currently selected block, and with the gap between
  * them replaced by an arrow showing which side the user's choice would flow into
- * @param row the row's content and styling
+ * @param row - the row's content and styling
  * @returns the rendered row
  */
 function boxRow(row: { cells: BySide<string>; gapContent?: string; isSelected?: boolean; widths: ColumnWidths }): string {
@@ -111,9 +111,9 @@ const colorByKind: Record<BlockChangeKind, (text: string) => string> = { additio
  * flow: an arrow pointing at the side that will be overwritten, colored by what confirming would
  * do to that very row — green where it gains a line, red where it loses one, yellow where it swaps
  * one for another. Dim and undecided-looking while nothing is chosen yet
- * @param kind what the pending choice would do at this row
- * @param pending the side currently highlighted, if any
- * @param fallbackKind the block's overall kind, for a row the choice leaves untouched
+ * @param kind - what the pending choice would do at this row
+ * @param pending - the side currently highlighted, if any
+ * @param fallbackKind - the block's overall kind, for a row the choice leaves untouched
  * @returns the gap content, exactly `gap.length` visible characters wide
  */
 function gapMarker(kind: BlockChangeKind | undefined, pending: Side | undefined, fallbackKind: BlockChangeKind): string {
@@ -136,9 +136,9 @@ const previewGutter = `${colors.preview(glyphs.previewBar)} `
  * A preview is styled and gutter-marked distinctly from real context, so it never reads as actual
  * agreement between the two sides. Both get the same gutter width reserved as conflict rows, so
  * text stays aligned across every row of the panel.
- * @param lines the lines to render
- * @param widths the boxes' content widths
- * @param isPreview true for preview lines, false for true context
+ * @param lines - the lines to render
+ * @param widths - the boxes' content widths
+ * @param isPreview - true for preview lines, false for true context
  * @returns the rendered rows
  */
 function asideRows(lines: string[], widths: ColumnWidths, isPreview: boolean): string[] {
@@ -155,9 +155,9 @@ function asideRows(lines: string[], widths: ColumnWidths, isPreview: boolean): s
  * (green) or is missing one the backup has (red). Once a choice is pending, the marker instead
  * follows the side that would actually be overwritten. A line that exists on both sides but changed
  * always gets yellow on both. Blank wherever a side has nothing to show, or nothing happens to it.
- * @param side the side to mark
- * @param kind what happens at this row, if anything
- * @param pending the side currently chosen to win, if any
+ * @param side - the side to mark
+ * @param kind - what happens at this row, if anything
+ * @param pending - the side currently chosen to win, if any
  * @returns that side's gutter marker for that row
  */
 export function gutterFor(side: Side, kind: BlockChangeKind | undefined, pending: Side | undefined): string {
@@ -184,8 +184,8 @@ export type ConflictRow = {
  * words (struck through) and the words replacing them (plain), so both what's leaving and what's
  * arriving stay visible ; a line dropped entirely (the overwrite shrinks that side) stays on screen
  * fully struck through instead of vanishing.
- * @param block the block to resolve
- * @param options the file being merged, the boxes' widths, wrap mode, and pending side
+ * @param block - the block to resolve
+ * @param options - the file being merged, the boxes' widths, wrap mode, and pending side
  * @returns one entry per row, holding both sides' cells and what that row means
  */
 function computeConflictRows(block: Block, options: ConflictOptions): ConflictRow[] {
@@ -222,7 +222,7 @@ type ShownContextOptions = { block: Block; blocks: Block[]; conflictRowCount: nu
  * Pick as much surrounding context as fits in whatever terminal height is left, then spend any
  * leftover budget previewing the next/previous conflict block's current text, so a tall terminal
  * with little real context doesn't just sit mostly blank
- * @param options the context selection inputs
+ * @param options - the context selection inputs
  * @returns the context lines that fit, plus each side's preview lines (if any fit)
  */
 function computeShownContext(options: ShownContextOptions): ShownContext {
@@ -240,9 +240,9 @@ function computeShownContext(options: ShownContextOptions): ShownContext {
 /**
  * Build the two boxes' top borders, titled with each side's path, side that's pending highlighted
  * and marked (modified) once something in this session will overwrite it
- * @param file the file being merged
- * @param widths the boxes' content widths
- * @param state the pending/modified state
+ * @param file - the file being merged
+ * @param widths - the boxes' content widths
+ * @param state - the pending/modified state
  * @returns the top border row
  */
 function boxTopRow(file: SyncFile, widths: ColumnWidths, state: { modified: BySide<boolean>; pending: Side | undefined }): string {
@@ -252,8 +252,8 @@ function boxTopRow(file: SyncFile, widths: ColumnWidths, state: { modified: BySi
 
 /**
  * Build the whole merge panel for one conflicting block, with as much surrounding context as fits
- * @param fileContext the file being merged
- * @param blockContext the block being resolved
+ * @param fileContext - the file being merged
+ * @param blockContext - the block being resolved
  * @returns the panel's rows, top to bottom, ready to be drawn in one write
  */
 export function buildPanel(fileContext: FileContext, blockContext: BlockContext): string[] {

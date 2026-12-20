@@ -1,5 +1,5 @@
 /**
- * @param input the text to clean
+ * @param input - the text to clean
  * @returns {string} the readable string
  */
 function readable(input = '') {
@@ -13,7 +13,7 @@ function readable(input = '') {
 }
 
 /**
- * @param input the csv string
+ * @param input - the csv string
  * @returns {string} the compressed csv
  */
 export function compressCsv(input: string) {

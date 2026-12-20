@@ -133,7 +133,7 @@ const speedColumnWidth = 14
 
 /**
  * Decode the octal escapes used in /proc/mounts, like "\040" for a space
- * @param value the escaped value
+ * @param value - the escaped value
  * @returns the decoded value
  * @example decodeMountValue('/media/my\\040key') // '/media/my key'
  */
@@ -143,7 +143,7 @@ function decodeMountValue(value: string) {
 
 /**
  * Parse the content of /proc/self/mounts, keeping only the filesystems that live on a real block device
- * @param content the content of /proc/self/mounts
+ * @param content - the content of /proc/self/mounts
  * @returns the mounted physical drives, one entry per device
  */
 export function parseMounts(content: string) {
@@ -161,9 +161,9 @@ export function parseMounts(content: string) {
 
 /**
  * Find a writable folder on the drive to host the test file : the mount point itself or a known folder living on the same device
- * @param mountPoint the drive mount point
- * @param candidates folders to try when the mount point is not writable, like the home or temp folder
- * @param isUsable tells if a folder is writable and lives on the same device as the mount point
+ * @param mountPoint - the drive mount point
+ * @param candidates - folders to try when the mount point is not writable, like the home or temp folder
+ * @param isUsable - tells if a folder is writable and lives on the same device as the mount point
  * @returns the folder to use, or undefined if none is usable
  */
 export function pickTestFolder(mountPoint: string, candidates: readonly string[], isUsable: (folder: string) => boolean) {
@@ -172,8 +172,8 @@ export function pickTestFolder(mountPoint: string, candidates: readonly string[]
 
 /**
  * Check if the drive can host the test file while keeping the safety margin free
- * @param freeBytes free space on the drive
- * @param config the benchmark config
+ * @param freeBytes - free space on the drive
+ * @param config - the benchmark config
  * @returns true if the benchmark can run safely
  */
 export function hasEnoughSpace(freeBytes: number, config = defaultConfig) {
@@ -182,7 +182,7 @@ export function hasEnoughSpace(freeBytes: number, config = defaultConfig) {
 
 /**
  * Format a byte count for humans
- * @param bytes the byte count
+ * @param bytes - the byte count
  * @returns the formatted size
  * @example formatBytes(1536) // '1.5 KB'
  */
@@ -199,7 +199,7 @@ export function formatBytes(bytes: number) {
 
 /**
  * Format a speed for humans
- * @param speed the speed in MB/s
+ * @param speed - the speed in MB/s
  * @returns the formatted speed
  * @example formatSpeed(12.345) // '12.35 MB/s'
  */
@@ -209,7 +209,7 @@ export function formatSpeed(speed: number) {
 
 /**
  * Tell if a drive can be benchmarked : writable and with enough free space
- * @param drive the drive
+ * @param drive - the drive
  * @returns true if the drive can be selected
  */
 export function isSelectableDrive(drive: Drive) {
@@ -218,7 +218,7 @@ export function isSelectableDrive(drive: Drive) {
 
 /**
  * Put the drives that cannot be benchmarked after the others, keeping the original order inside each group
- * @param drives the listed drives
+ * @param drives - the listed drives
  * @returns the sorted drives
  */
 export function sortSelectableFirst(drives: readonly Drive[]) {
@@ -227,9 +227,9 @@ export function sortSelectableFirst(drives: readonly Drive[]) {
 
 /**
  * Move the selection to the next selectable drive in a direction, wrapping around the list
- * @param drives the listed drives
- * @param current the current index, -1 to start before the first drive
- * @param step 1 to go down, -1 to go up
+ * @param drives - the listed drives
+ * @param current - the current index, -1 to start before the first drive
+ * @param step - 1 to go down, -1 to go up
  * @returns the new index, or the current one if no other drive is selectable
  */
 export function moveSelection(drives: readonly Drive[], current: number, step: 1 | -1) {
@@ -244,8 +244,8 @@ export function moveSelection(drives: readonly Drive[], current: number, step: 1
 
 /**
  * Parse the drive number typed by the user, used when the input is not an interactive terminal
- * @param input the user input, 1-based
- * @param drives the listed drives
+ * @param input - the user input, 1-based
+ * @param drives - the listed drives
  * @returns the selected drive or an error message
  */
 export function parseDriveChoice(input: string, drives: readonly Drive[]): { drive: Drive } | { error: string } {
@@ -259,8 +259,8 @@ export function parseDriveChoice(input: string, drives: readonly Drive[]): { dri
 
 /**
  * Get the offset to apply to a buffer so its data starts on an aligned memory address
- * @param address the memory address of the buffer start
- * @param alignment the wanted alignment
+ * @param address - the memory address of the buffer start
+ * @param alignment - the wanted alignment
  * @returns the offset in bytes
  */
 export function alignmentOffset(address: number, alignment = memoryAlignment) {
@@ -269,7 +269,7 @@ export function alignmentOffset(address: number, alignment = memoryAlignment) {
 
 /**
  * Pad the columns of the results table
- * @param columns the average, standard deviation and latency columns
+ * @param columns - the average, standard deviation and latency columns
  * @returns the padded columns
  */
 function resultColumns(columns: readonly string[]) {
@@ -278,7 +278,7 @@ function resultColumns(columns: readonly string[]) {
 
 /**
  * Format a duration in milliseconds for humans
- * @param ms the duration
+ * @param ms - the duration
  * @returns the formatted duration
  * @example formatLatency(12.345) // '12.35 ms'
  */
@@ -288,7 +288,7 @@ export function formatLatency(ms: number) {
 
 /**
  * Render the results as an aligned text table
- * @param results the test results
+ * @param results - the test results
  * @returns the table lines
  */
 export function formatResults(results: readonly BenchResult[]) {
@@ -300,7 +300,7 @@ export function formatResults(results: readonly BenchResult[]) {
 
 /**
  * Describe the data check for humans
- * @param report the benchmark report
+ * @param report - the benchmark report
  * @returns the description
  */
 export function describeDataCheck(report: BenchReport) {
@@ -310,7 +310,7 @@ export function describeDataCheck(report: BenchReport) {
 
 /**
  * Describe the sustained write result for humans
- * @param sustained the sustained result
+ * @param sustained - the sustained result
  * @returns the description
  */
 export function describeSustained(sustained: SustainedResult) {
@@ -320,7 +320,7 @@ export function describeSustained(sustained: SustainedResult) {
 
 /**
  * Render the extra results under the results table
- * @param report the benchmark report
+ * @param report - the benchmark report
  * @returns the lines
  */
 export function formatReportDetails(report: BenchReport) {
@@ -355,7 +355,7 @@ const usbHddPattern = /\b(?:hdd|passport|elements|expansion|backup plus|basics|t
 
 /**
  * Tell the kind of device : the USB bridges hide the real media, so on USB the model name is used instead of the flags
- * @param input the drive flags and name
+ * @param input - the drive flags and name
  * @returns the type, Drive if unknown
  * @example classifyDriveType({ isNvme: false, isRemovable: false, isRotational: true, isUsb: true, name: 'SanDisk Extreme SSD' }) // 'Portable SSD'
  */
@@ -375,8 +375,8 @@ const portableSsdMinSustainedSpeed = 250
 
 /**
  * Upgrade a USB flash key to a portable SSD when it keeps a high write speed after its cache is full, as most names give no hint
- * @param type the type found from the drive name and flags
- * @param report the benchmark report
+ * @param type - the type found from the drive name and flags
+ * @param report - the benchmark report
  * @returns the refined type
  */
 export function refineDriveType(type: DriveType, report: BenchReport): DriveType {
@@ -425,7 +425,7 @@ const spreadsheetSpeedDecimals = 2
 
 /**
  * Get the size printed on the box from the real drive size, drives are always a bit smaller than announced
- * @param bytes the real drive size
+ * @param bytes - the real drive size
  * @returns the marketed size in decimal GB
  * @example marketedSizeGb(62_008_590_336) // 64
  */
@@ -436,7 +436,7 @@ export function marketedSizeGb(bytes: number) {
 
 /**
  * Get the PCIe generation from a link speed
- * @param linkSpeed the link speed, like "16.0 GT/s PCIe"
+ * @param linkSpeed - the link speed, like "16.0 GT/s PCIe"
  * @returns the PCIe generation, like 4, or undefined if unknown
  */
 export function pcieGeneration(linkSpeed: string) {
@@ -447,7 +447,7 @@ export function pcieGeneration(linkSpeed: string) {
 
 /**
  * Parse the USB version announced by a device
- * @param version the version, like " 3.20"
+ * @param version - the version, like " 3.20"
  * @returns the version, like 3.2, or undefined if unknown
  */
 export function parseUsbVersion(version: string) {
@@ -457,7 +457,7 @@ export function parseUsbVersion(version: string) {
 
 /**
  * Parse the output of "udevadm info --query=property"
- * @param output the command output, one KEY=value per line
+ * @param output - the command output, one KEY=value per line
  * @returns the properties
  */
 export function parseUdevProperties(output: string) {
@@ -471,7 +471,7 @@ export function parseUdevProperties(output: string) {
 
 /**
  * Decode the hex escapes used by udev, like "\x20" for a space
- * @param value the escaped value
+ * @param value - the escaped value
  * @returns the decoded and trimmed value
  * @example decodeUdevValue('DataTraveler\\x203.0') // 'DataTraveler 3.0'
  */
@@ -481,8 +481,8 @@ export function decodeUdevValue(value: string) {
 
 /**
  * Pick the vendor to use, the USB one when the regular one is missing or generic like "ATA" or "USB"
- * @param vendor the vendor reported by the drive
- * @param usbVendor the vendor reported by the USB device, empty if not on USB
+ * @param vendor - the vendor reported by the drive
+ * @param usbVendor - the vendor reported by the USB device, empty if not on USB
  * @returns the vendor
  */
 export function pickVendor(vendor: string, usbVendor: string) {
@@ -491,8 +491,8 @@ export function pickVendor(vendor: string, usbVendor: string) {
 
 /**
  * Split the brand from the model, when the vendor is missing or generic the brand is the first word of the model
- * @param vendor the vendor reported by the drive, like "Kingston", or a generic one like "ATA" or "USB"
- * @param model the model reported by the drive, like "DataTraveler 3.0" or "WD_BLACK SN850X HS 4000GB"
+ * @param vendor - the vendor reported by the drive, like "Kingston", or a generic one like "ATA" or "USB"
+ * @param model - the model reported by the drive, like "DataTraveler 3.0" or "WD_BLACK SN850X HS 4000GB"
  * @returns the brand and the model
  */
 export function splitBrandModel(vendor: string, model: string) {
@@ -504,7 +504,7 @@ export function splitBrandModel(vendor: string, model: string) {
 
 /**
  * Name a filesystem like in the spreadsheet
- * @param fileSystem the raw filesystem type, like "exfat" or "ntfs3"
+ * @param fileSystem - the raw filesystem type, like "exfat" or "ntfs3"
  * @returns the spreadsheet name, like "exFat" or "NTFS"
  */
 export function fileSystemName(fileSystem: string) {
@@ -517,7 +517,7 @@ export function fileSystemName(fileSystem: string) {
 
 /**
  * Get the Windows name from the OS release
- * @param osRelease the release, like "10.0.22631"
+ * @param osRelease - the release, like "10.0.22631"
  * @returns the name, like "Windows 11"
  */
 export function windowsName(osRelease: string) {
@@ -527,7 +527,7 @@ export function windowsName(osRelease: string) {
 
 /**
  * Get the Linux distribution name from /etc/os-release
- * @param content the content of /etc/os-release
+ * @param content - the content of /etc/os-release
  * @returns the name, like "Linux Mint 22"
  */
 export function linuxName(content: string) {
@@ -538,8 +538,8 @@ export function linuxName(content: string) {
 
 /**
  * Format a number for a spreadsheet using a comma as decimal separator
- * @param value the number
- * @param decimals the number of decimals
+ * @param value - the number
+ * @param decimals - the number of decimals
  * @returns the formatted number, like "3,2"
  */
 function spreadsheetNumber(value: number, decimals: number) {
@@ -548,9 +548,9 @@ function spreadsheetNumber(value: number, decimals: number) {
 
 /**
  * Build a spreadsheet row, tab separated, to fill the columns from C (Type) to V (Small files read)
- * @param identity the drive identity
- * @param osName the operating system name
- * @param report the benchmark report
+ * @param identity - the drive identity
+ * @param osName - the operating system name
+ * @param report - the benchmark report
  * @returns the row to paste in the spreadsheet
  */
 export function spreadsheetRow(identity: DriveIdentity, osName: string, report: BenchReport) {
@@ -585,8 +585,8 @@ export function spreadsheetRow(identity: DriveIdentity, osName: string, report: 
 
 /**
  * Tell if the answer to a yes/no question is yes
- * @param answer the user answer
- * @param isYesByDefault the result of an empty answer
+ * @param answer - the user answer
+ * @param isYesByDefault - the result of an empty answer
  * @returns true if the user accepted
  */
 export function isYes(answer: string, isYesByDefault = true) {
@@ -597,7 +597,7 @@ export function isYes(answer: string, isYesByDefault = true) {
 
 /**
  * Get the max speed a USB device supports from its BOS descriptor, that USB 2.1+ devices expose even on a USB 2 link
- * @param bos the raw BOS descriptor, as found in sysfs bos_descriptors
+ * @param bos - the raw BOS descriptor, as found in sysfs bos_descriptors
  * @returns the max speed in Mb/s, or undefined if the device does not announce USB 3 support
  */
 export function usbMaxSpeedFromBos(bos: Uint8Array) {
@@ -617,7 +617,7 @@ export function usbMaxSpeedFromBos(bos: Uint8Array) {
 
 /**
  * Format a USB link speed for humans
- * @param mbps the speed in Mb/s
+ * @param mbps - the speed in Mb/s
  * @returns the formatted speed
  * @example formatLinkSpeed(5000) // '5 Gb/s'
  */
@@ -636,7 +636,7 @@ const usbModes = [
 
 /**
  * Describe a USB link speed with its USB name
- * @param linkSpeed the speed in Mb/s
+ * @param linkSpeed - the speed in Mb/s
  * @returns the description, like "USB 2.0 (480 Mb/s)"
  */
 function describeUsbSpeed(linkSpeed: number) {
@@ -646,8 +646,8 @@ function describeUsbSpeed(linkSpeed: number) {
 
 /**
  * Explain when a USB device runs slower than it can, like a USB 3 key in a USB 2 port
- * @param linkSpeed the negotiated link speed in Mb/s
- * @param maxSpeed the max speed supported by the device in Mb/s
+ * @param linkSpeed - the negotiated link speed in Mb/s
+ * @param maxSpeed - the max speed supported by the device in Mb/s
  * @returns the warning, or undefined if the link is fine
  */
 export function usbLinkWarning(linkSpeed: number, maxSpeed: number | undefined) {
@@ -694,9 +694,9 @@ const stampSize = 8
 
 /**
  * Generate block positions in a random order, each block appearing once, so the drive or OS cannot serve a block from a cache
- * @param nbBlocks number of blocks in the file
- * @param blockSize size of a block
- * @param random random number generator
+ * @param nbBlocks - number of blocks in the file
+ * @param blockSize - size of a block
+ * @param random - random number generator
  * @returns the shuffled positions in bytes
  */
 export function shuffledPositions(nbBlocks: number, blockSize: number, random: () => number) {
@@ -714,8 +714,8 @@ export function shuffledPositions(nbBlocks: number, blockSize: number, random: (
 
 /**
  * Convert bytes processed in a duration to a speed
- * @param bytes processed bytes
- * @param ms duration in milliseconds
+ * @param bytes - processed bytes
+ * @param ms - duration in milliseconds
  * @returns the speed in MB/s
  */
 export function toSpeed(bytes: number, ms: number) {
@@ -724,8 +724,8 @@ export function toSpeed(bytes: number, ms: number) {
 
 /**
  * Aggregate the measures of a test
- * @param name the test name
- * @param measures the measures, one per operation
+ * @param name - the test name
+ * @param measures - the measures, one per operation
  * @returns the test result
  */
 export function computeResult(name: string, measures: readonly Measure[]): BenchResult {
@@ -752,9 +752,9 @@ export function computeResult(name: string, measures: readonly Measure[]): Bench
 
 /**
  * Write the run id and the block index at the start of a block
- * @param buffer the block
- * @param runId the run id
- * @param index the block index
+ * @param buffer - the block
+ * @param runId - the run id
+ * @param index - the block index
  */
 export function stampBlock(buffer: Uint8Array, runId: number, index: number) {
   const view = new DataView(buffer.buffer, buffer.byteOffset, stampSize)
@@ -764,9 +764,9 @@ export function stampBlock(buffer: Uint8Array, runId: number, index: number) {
 
 /**
  * Compare the first bytes of two buffers
- * @param actual the buffer read from the drive
- * @param expected the buffer written to the drive
- * @param length the number of bytes to compare
+ * @param actual - the buffer read from the drive
+ * @param expected - the buffer written to the drive
+ * @param length - the number of bytes to compare
  * @returns true if they are identical
  */
 export function isSameContent(actual: Uint8Array, expected: Uint8Array, length: number) {
@@ -786,7 +786,7 @@ export type SustainedState = {
 
 /**
  * Create the state tracking the write speed of the sustained test
- * @param bytes bytes already written, like the unmeasured warm up blocks
+ * @param bytes - bytes already written, like the unmeasured warm up blocks
  * @returns the initial state
  */
 export function createSustainedState(bytes = 0): SustainedState {
@@ -795,9 +795,9 @@ export function createSustainedState(bytes = 0): SustainedState {
 
 /**
  * Update the sustained test state with the writes of a time window
- * @param state the current state
- * @param window the bytes written and the time spent writing during the window
- * @param config the benchmark config
+ * @param state - the current state
+ * @param window - the bytes written and the time spent writing during the window
+ * @param config - the benchmark config
  * @returns the new state
  */
 export function updateSustained(state: SustainedState, window: Measure, config: BenchConfig): SustainedState {
@@ -815,7 +815,7 @@ export function updateSustained(state: SustainedState, window: Measure, config: 
 
 /**
  * Let the event loop breathe (to catch Ctrl+C) and stop if the user asked to
- * @param context the benchmark context
+ * @param context - the benchmark context
  */
 async function checkpoint(context: BenchContext) {
   await sleep(0)
@@ -824,8 +824,8 @@ async function checkpoint(context: BenchContext) {
 
 /**
  * Time a single operation
- * @param context the benchmark context
- * @param operation the operation to time
+ * @param context - the benchmark context
+ * @param operation - the operation to time
  * @returns the duration in milliseconds
  */
 function timeIt(context: BenchContext, operation: () => void) {
@@ -836,8 +836,8 @@ function timeIt(context: BenchContext, operation: () => void) {
 
 /**
  * Track the progress of a test and notify only when the percent increases
- * @param context the benchmark context
- * @param name the test name
+ * @param context - the benchmark context
+ * @param name - the test name
  * @returns a function to call after each operation, resolving after a checkpoint when the percent changed
  */
 function progressTracker(context: BenchContext, name: string) {
@@ -853,8 +853,8 @@ function progressTracker(context: BenchContext, name: string) {
 
 /**
  * Feed the sustained state with write measures, grouped by time windows
- * @param context the benchmark context
- * @param initialBytes bytes already written before the first measure
+ * @param context - the benchmark context
+ * @param initialBytes - bytes already written before the first measure
  * @returns a function to call after each write, and a getter on the current state
  */
 function sustainedTracker(context: BenchContext, initialBytes: number) {
@@ -877,8 +877,8 @@ function sustainedTracker(context: BenchContext, initialBytes: number) {
 /**
  * Write the whole test file sequentially with big blocks, after a short unmeasured warm up at the start of the file
  * Each block is stamped with its index so the sequential read can verify it
- * @param context the benchmark context
- * @param buffer aligned buffer filled with random data, at least bigBlockSize long
+ * @param context - the benchmark context
+ * @param buffer - aligned buffer filled with random data, at least bigBlockSize long
  * @returns the test result, and the sustained tracker fed with every measured write
  */
 async function writeTestFile(context: BenchContext, buffer: Uint8Array) {
@@ -909,8 +909,8 @@ async function writeTestFile(context: BenchContext, buffer: Uint8Array) {
 
 /**
  * Write the test file like the classic sequential write test, and find the size of the write cache and the speed once it is full
- * @param context the benchmark context
- * @param buffer aligned buffer filled with random data, at least bigBlockSize long
+ * @param context - the benchmark context
+ * @param buffer - aligned buffer filled with random data, at least bigBlockSize long
  * @returns the classic sequential write result and the sustained result
  */
 export async function runSequentialWrite(context: BenchContext, buffer: Uint8Array) {
@@ -922,9 +922,9 @@ export async function runSequentialWrite(context: BenchContext, buffer: Uint8Arr
 
 /**
  * Read the whole test file sequentially with big blocks and verify each block content
- * @param context the benchmark context
- * @param written the buffer used to write the test file
- * @param buffer aligned buffer receiving the reads, at least bigBlockSize long
+ * @param context - the benchmark context
+ * @param written - the buffer used to write the test file
+ * @param buffer - aligned buffer receiving the reads, at least bigBlockSize long
  * @returns the test result and the number of blocks with an unexpected content
  */
 export async function runSequentialRead(context: BenchContext, written: Uint8Array, buffer: Uint8Array) {
@@ -948,9 +948,9 @@ export async function runSequentialRead(context: BenchContext, written: Uint8Arr
 
 /**
  * Read or write small blocks at shuffled positions inside the test file, until every block is touched or the time is up
- * @param context the benchmark context
- * @param kind read or write
- * @param pool aligned buffer, a multiple of smallBlockSize, filled with random data for writes
+ * @param context - the benchmark context
+ * @param kind - read or write
+ * @param pool - aligned buffer, a multiple of smallBlockSize, filled with random data for writes
  * @returns the test result
  */
 async function runRandom(context: BenchContext, kind: 'read' | 'write', pool: Uint8Array) {
@@ -982,8 +982,8 @@ async function runRandom(context: BenchContext, kind: 'read' | 'write', pool: Ui
 
 /**
  * Write small blocks at random positions inside the test file
- * @param context the benchmark context
- * @param pool aligned buffer filled with random data, a multiple of smallBlockSize
+ * @param context - the benchmark context
+ * @param pool - aligned buffer filled with random data, a multiple of smallBlockSize
  * @returns the test result
  */
 export function runRandomWrite(context: BenchContext, pool: Uint8Array) {
@@ -992,8 +992,8 @@ export function runRandomWrite(context: BenchContext, pool: Uint8Array) {
 
 /**
  * Read small blocks at random positions inside the test file
- * @param context the benchmark context
- * @param pool aligned buffer, a multiple of smallBlockSize
+ * @param context - the benchmark context
+ * @param pool - aligned buffer, a multiple of smallBlockSize
  * @returns the test result
  */
 export function runRandomRead(context: BenchContext, pool: Uint8Array) {
@@ -1002,8 +1002,8 @@ export function runRandomRead(context: BenchContext, pool: Uint8Array) {
 
 /**
  * Pick the size of each small file, a multiple of 4 KB between 4 KB and smallFileMaxSize, like documents or photos thumbnails
- * @param config the benchmark config
- * @param random random number generator
+ * @param config - the benchmark config
+ * @param random - random number generator
  * @returns the file sizes
  */
 export function smallFileSizes(config: BenchConfig, random: () => number) {
@@ -1013,11 +1013,11 @@ export function smallFileSizes(config: BenchConfig, random: () => number) {
 
 /**
  * Write the small files then make sure they are stored on the drive
- * @param context the benchmark context
- * @param ops the file operations
- * @param files the files sizes and the aligned buffer filled with random data
- * @param files.sizes the files sizes
- * @param files.data the aligned buffer filled with random data
+ * @param context - the benchmark context
+ * @param ops - the file operations
+ * @param files - the files sizes and the aligned buffer filled with random data
+ * @param files.sizes - the files sizes
+ * @param files.data - the aligned buffer filled with random data
  * @returns the time spent in milliseconds
  */
 async function writeSmallFiles(context: BenchContext, ops: SmallFilesOps, files: { data: Uint8Array; sizes: readonly number[] }) {
@@ -1039,12 +1039,12 @@ async function writeSmallFiles(context: BenchContext, ops: SmallFilesOps, files:
 
 /**
  * Read the small files back and verify their content
- * @param context the benchmark context
- * @param ops the file operations
- * @param files the files sizes, the buffer used to write them and the aligned buffer receiving the reads
- * @param files.sizes the files sizes
- * @param files.data the buffer used to write them
- * @param files.buffer the aligned buffer receiving the reads
+ * @param context - the benchmark context
+ * @param ops - the file operations
+ * @param files - the files sizes, the buffer used to write them and the aligned buffer receiving the reads
+ * @param files.sizes - the files sizes
+ * @param files.data - the buffer used to write them
+ * @param files.buffer - the aligned buffer receiving the reads
  * @returns the time spent in milliseconds and the number of files with an unexpected content
  */
 async function readSmallFiles(context: BenchContext, ops: SmallFilesOps, files: { buffer: Uint8Array; data: Uint8Array; sizes: readonly number[] }) {
@@ -1067,11 +1067,11 @@ async function readSmallFiles(context: BenchContext, ops: SmallFilesOps, files: 
 
 /**
  * Write many small files then read them back, like copying a folder of documents, and verify their content
- * @param context the benchmark context
- * @param ops the file operations
- * @param buffers aligned buffers of at least smallFileMaxSize
- * @param buffers.data filled with random data, used to write the files
- * @param buffers.buffer receives the reads
+ * @param context - the benchmark context
+ * @param ops - the file operations
+ * @param buffers - aligned buffers of at least smallFileMaxSize
+ * @param buffers.data - filled with random data, used to write the files
+ * @param buffers.buffer - receives the reads
  * @returns the files rates and the number of files with an unexpected content
  */
 export async function runSmallFiles(context: BenchContext, ops: SmallFilesOps, buffers: { buffer: Uint8Array; data: Uint8Array }) {
@@ -1104,8 +1104,8 @@ const ownerReadWrite = 0o600
 
 /**
  * Allocate a buffer starting on an aligned memory address, as required by direct I/O
- * @param size the buffer size
- * @param getAddress bun:ffi ptr function, giving the memory address of a buffer
+ * @param size - the buffer size
+ * @param getAddress - bun:ffi ptr function, giving the memory address of a buffer
  * @returns the aligned buffer
  */
 function alignedBuffer(size: number, getAddress: BunFfi['ptr']) {
@@ -1116,9 +1116,9 @@ function alignedBuffer(size: number, getAddress: BunFfi['ptr']) {
 
 /**
  * Throw if a direct I/O call did not process the whole block
- * @param done bytes processed
- * @param length bytes expected
- * @param action the action name
+ * @param done - bytes processed
+ * @param length - bytes expected
+ * @param action - the action name
  */
 function checkLength(done: number, length: number, action: string) {
   if (done !== length) throw new Error(`Partial ${action} : ${done} bytes instead of ${length}`)
@@ -1127,8 +1127,8 @@ function checkLength(done: number, length: number, action: string) {
 /**
  * Open a file on Linux, with O_DIRECT to bypass the page cache and O_DSYNC to wait for the device on each write
  * When creating, O_EXCL guarantees an existing file is never opened, so only data created by the benchmark is written
- * @param filePath the file path
- * @param mode create a new file to read and write, or open a file created by the benchmark to read it
+ * @param filePath - the file path
+ * @param mode - create a new file to read and write, or open a file created by the benchmark to read it
  * @returns the opened file
  */
 function openLinuxFile(filePath: string, mode: 'create' | 'read'): OpenedFile {
@@ -1162,7 +1162,7 @@ const invalidHandle = -1
 
 /**
  * Load the kernel32 functions used to read and write without the Windows cache
- * @param load bun:ffi dlopen function
+ * @param load - bun:ffi dlopen function
  * @returns the kernel32 functions
  */
 function loadKernel32(load: BunFfi['dlopen']) {
@@ -1179,9 +1179,9 @@ function loadKernel32(load: BunFfi['dlopen']) {
 /**
  * Open a file on Windows without the Windows cache, Node cannot set FILE_FLAG_NO_BUFFERING so kernel32 is called directly
  * When creating, CREATE_NEW guarantees an existing file is never opened, so only data created by the benchmark is written
- * @param filePath the file path
- * @param kernel32 the kernel32 functions
- * @param mode create a new file to read and write, or open a file created by the benchmark to read it
+ * @param filePath - the file path
+ * @param kernel32 - the kernel32 functions
+ * @param mode - create a new file to read and write, or open a file created by the benchmark to read it
  * @returns the opened file
  */
 function openWindowsFile(filePath: string, kernel32: ReturnType<typeof loadKernel32>, mode: 'create' | 'read'): OpenedFile {
@@ -1225,7 +1225,7 @@ const hideCursor = '\u001B[?25l'
 const showCursor = '\u001B[?25h'
 /**
  * Move the terminal cursor up
- * @param nbLines number of lines to go up
+ * @param nbLines - number of lines to go up
  * @returns the ANSI sequence
  */
 const cursorUp = (nbLines: number) => `\u001B[${nbLines}A`
@@ -1239,8 +1239,8 @@ let isAborted = false
 
 /**
  * Check if a folder is writable and lives on the given device
- * @param folder the folder to check
- * @param deviceId the device id, as returned by stat
+ * @param folder - the folder to check
+ * @param deviceId - the device id, as returned by stat
  * @returns true if the test file can be created there
  */
 function isUsableFolder(folder: string, deviceId: number) {
@@ -1254,9 +1254,9 @@ function isUsableFolder(folder: string, deviceId: number) {
 
 /**
  * Build a drive from its mount point, reading its size and free space
- * @param mountPoint the mount point, like "/media/key" or "C:\"
- * @param device the device name
- * @param fsType the filesystem type
+ * @param mountPoint - the mount point, like "/media/key" or "C:\"
+ * @param device - the device name
+ * @param fsType - the filesystem type
  * @returns the drive, or undefined if it cannot be read
  */
 function readDrive(mountPoint: string, device: string, fsType: string): Drive | undefined {
@@ -1287,9 +1287,9 @@ function listDrives() {
 
 /**
  * Describe a drive in the selection list
- * @param drive the drive
- * @param marker shown before the drive, like the selection arrow or the drive number
- * @param highlighted true to render the drive in bright colors, as the selected one
+ * @param drive - the drive
+ * @param marker - shown before the drive, like the selection arrow or the drive number
+ * @param highlighted - true to render the drive in bright colors, as the selected one
  * @returns the description line
  */
 function describeDrive(drive: Drive, marker: string, highlighted = false) {
@@ -1304,8 +1304,8 @@ function describeDrive(drive: Drive, marker: string, highlighted = false) {
 
 /**
  * Render the drive list with the selected drive highlighted
- * @param drives the drives
- * @param selected the selected index
+ * @param drives - the drives
+ * @param selected - the selected index
  * @returns the lines to display
  */
 function renderDriveList(drives: readonly Drive[], selected: number) {
@@ -1321,7 +1321,7 @@ function renderDriveList(drives: readonly Drive[], selected: number) {
 
 /**
  * Let the user pick a drive with the arrow keys
- * @param drives the drives to choose from
+ * @param drives - the drives to choose from
  * @returns the selected drive
  */
 async function pickDriveWithArrows(drives: readonly Drive[]) {
@@ -1352,7 +1352,7 @@ async function pickDriveWithArrows(drives: readonly Drive[]) {
 
 /**
  * Ask the user which drive to benchmark, with the arrow keys in a terminal or by typing its number otherwise
- * @param drives the drives to choose from
+ * @param drives - the drives to choose from
  * @returns the selected drive
  */
 async function askDrive(drives: readonly Drive[]) {
@@ -1388,8 +1388,8 @@ async function askDrive(drives: readonly Drive[]) {
 
 /**
  * Find the drive hosting a folder given on the command line
- * @param folder the folder
- * @param drives the known drives
+ * @param folder - the folder
+ * @param drives - the known drives
  * @returns the drive, using this folder as test folder
  */
 function driveFromFolder(folder: string, drives: readonly Drive[]): Drive {
@@ -1402,9 +1402,9 @@ function driveFromFolder(folder: string, drives: readonly Drive[]): Drive {
 
 /**
  * Show the progress of the running test on a single line
- * @param name the test name
- * @param percent the progress percent
- * @param speed the current speed in MB/s
+ * @param name - the test name
+ * @param percent - the progress percent
+ * @param speed - the current speed in MB/s
  */
 function showProgress(name: string, percent: number, speed: number) {
   process.stdout.write(`\r  ${name.padEnd(nameWidth)} ${String(percent).padStart(percentWidth)}% ${dim(formatSpeed(speed).padStart(speedWidth))}  `)
@@ -1414,8 +1414,8 @@ type FileOpener = (filePath: string, mode: 'create' | 'read') => OpenedFile
 
 /**
  * Show a finished test result on the progress line
- * @param name the test name
- * @param value the result to show
+ * @param name - the test name
+ * @param value - the result to show
  */
 function showDone(name: string, value: string) {
   process.stdout.write(`${clearLine}  ${name.padEnd(nameWidth)} ${green(value)}\n`)
@@ -1423,7 +1423,7 @@ function showDone(name: string, value: string) {
 
 /**
  * Remove a file if it exists, only used on files created by the benchmark
- * @param filePath the file path
+ * @param filePath - the file path
  */
 function removeCreatedFile(filePath: string) {
   if (existsSync(filePath)) unlinkSync(filePath)
@@ -1431,8 +1431,8 @@ function removeCreatedFile(filePath: string) {
 
 /**
  * Create the small files operations, in a new folder that is always deleted
- * @param folder the folder to create, it must not exist
- * @param openFile the direct I/O file opener, used to read the files without the OS cache
+ * @param folder - the folder to create, it must not exist
+ * @param openFile - the direct I/O file opener, used to read the files without the OS cache
  * @returns the operations and a cleanup function
  */
 function createSmallFilesOps(folder: string, openFile: FileOpener) {
@@ -1478,9 +1478,9 @@ type DirectIo = {
 
 /**
  * Prepare the benchmark context and the aligned buffers
- * @param testFolder the folder hosting the test files
- * @param file the opened test file
- * @param io the direct I/O helpers
+ * @param testFolder - the folder hosting the test files
+ * @param file - the opened test file
+ * @param io - the direct I/O helpers
  * @returns the context, without its extra file yet, and the buffers
  */
 function prepareBenchmark(testFolder: string, file: OpenedFile, io: DirectIo) {
@@ -1497,13 +1497,13 @@ function prepareBenchmark(testFolder: string, file: OpenedFile, io: DirectIo) {
 
 /**
  * Run the small files test in a dedicated folder, always deleted
- * @param context the benchmark context
- * @param folder the folder to create
- * @param io the direct I/O helpers and the aligned buffers
- * @param io.openFile the direct I/O file opener
- * @param io.buffers the aligned buffers
- * @param io.buffers.buffer receives the reads
- * @param io.buffers.data filled with random data
+ * @param context - the benchmark context
+ * @param folder - the folder to create
+ * @param io - the direct I/O helpers and the aligned buffers
+ * @param io.openFile - the direct I/O file opener
+ * @param io.buffers - the aligned buffers
+ * @param io.buffers.buffer - receives the reads
+ * @param io.buffers.data - filled with random data
  * @returns the small files result
  */
 async function runSmallFilesTest(context: BenchContext, folder: string, io: { buffers: { buffer: Uint8Array; data: Uint8Array }; openFile: FileOpener }) {
@@ -1519,9 +1519,9 @@ async function runSmallFilesTest(context: BenchContext, folder: string, io: { bu
 
 /**
  * Run every test on the given test file
- * @param testFolder the folder hosting the test files
- * @param file the opened test file
- * @param io the direct I/O helpers
+ * @param testFolder - the folder hosting the test files
+ * @param file - the opened test file
+ * @param io - the direct I/O helpers
  * @returns the report
  */
 async function runBenchmarks(testFolder: string, file: OpenedFile, io: DirectIo): Promise<BenchReport> {
@@ -1547,7 +1547,7 @@ async function runBenchmarks(testFolder: string, file: OpenedFile, io: DirectIo)
 
 /**
  * Create the test file, run the benchmarks and always delete the test file
- * @param drive the drive to benchmark
+ * @param drive - the drive to benchmark
  * @returns the report
  */
 async function benchmark(drive: Drive) {
@@ -1573,7 +1573,7 @@ async function benchmark(drive: Drive) {
 
 /**
  * Explain the most common failures in human words
- * @param error the error thrown
+ * @param error - the error thrown
  * @returns the message to show
  */
 function explainError(error: unknown) {
@@ -1584,7 +1584,7 @@ function explainError(error: unknown) {
 
 /**
  * Find the physical disk behind a partition or a device-mapper volume like LVM
- * @param device the device, like "/dev/sda1" or "/dev/mapper/vg-root"
+ * @param device - the device, like "/dev/sda1" or "/dev/mapper/vg-root"
  * @returns the disk name, like "sda" or "nvme0n1"
  */
 function physicalDisk(device: string): string {
@@ -1599,7 +1599,7 @@ function physicalDisk(device: string): string {
 
 /**
  * Read a sysfs file, returning an empty string when it does not exist
- * @param filePath the file path
+ * @param filePath - the file path
  * @returns the trimmed content
  */
 function readSysFile(filePath: string) {
@@ -1612,7 +1612,7 @@ function readSysFile(filePath: string) {
 
 /**
  * Find the sysfs folder of the USB device hosting a disk
- * @param disk the disk name, like "sda"
+ * @param disk - the disk name, like "sda"
  * @returns the USB device folder, or undefined if the disk is not on USB
  */
 function usbDeviceFolder(disk: string) {
@@ -1626,7 +1626,7 @@ function usbDeviceFolder(disk: string) {
 
 /**
  * Find the USB version of a disk, it is the version of the current link : a USB 3 key in a USB 2 port says 2.1
- * @param disk the disk name, like "sda"
+ * @param disk - the disk name, like "sda"
  * @returns the USB version, or undefined if not found
  */
 function linuxUsbVersion(disk: string) {
@@ -1636,7 +1636,7 @@ function linuxUsbVersion(disk: string) {
 
 /**
  * Find the negotiated USB link speed of a disk
- * @param disk the disk name, like "sda"
+ * @param disk - the disk name, like "sda"
  * @returns the speed in Mb/s, or undefined if not found
  */
 function linuxUsbLinkSpeed(disk: string) {
@@ -1647,7 +1647,7 @@ function linuxUsbLinkSpeed(disk: string) {
 
 /**
  * Check if a USB drive runs slower than it can
- * @param drive the drive
+ * @param drive - the drive
  * @returns the warning to show, or undefined if the link is fine or the drive is not on USB
  */
 function linuxUsbLinkWarning(drive: Drive) {
@@ -1661,7 +1661,7 @@ function linuxUsbLinkWarning(drive: Drive) {
 
 /**
  * Identify a drive on Linux with udev and sysfs
- * @param drive the drive
+ * @param drive - the drive
  * @returns the drive identity
  */
 function linuxIdentity(drive: Drive): DriveIdentity {
@@ -1689,7 +1689,7 @@ function linuxIdentity(drive: Drive): DriveIdentity {
 
 /**
  * Identify a drive on Windows with PowerShell, the USB version and PCIe generation are not available there
- * @param drive the drive
+ * @param drive - the drive
  * @returns the drive identity
  */
 function windowsIdentity(drive: Drive): DriveIdentity {
@@ -1716,8 +1716,8 @@ $physical = Get-PhysicalDisk -DeviceNumber $disk.Number
 
 /**
  * Ask a yes/no question, a closed input means no
- * @param question the question
- * @param isYesByDefault the result of an empty answer
+ * @param question - the question
+ * @param isYesByDefault - the result of an empty answer
  * @returns true if the user accepted
  */
 async function askYesNo(question: string, isYesByDefault = true) {
@@ -1736,8 +1736,8 @@ async function askYesNo(question: string, isYesByDefault = true) {
 
 /**
  * Offer to copy the results as a spreadsheet row to the clipboard
- * @param drive the benchmarked drive
- * @param report the benchmark report
+ * @param drive - the benchmarked drive
+ * @param report - the benchmark report
  */
 async function offerSpreadsheetCopy(drive: Drive, report: BenchReport) {
   if (!(await askYesNo('Copy the results to the clipboard, to paste them in the spreadsheet column C ?'))) return
@@ -1769,7 +1769,7 @@ function parseArguments() {
 
 /**
  * Get the drive to benchmark, from the given folder or by asking
- * @param folderArgument the optional folder hosted by the drive
+ * @param folderArgument - the optional folder hosted by the drive
  * @returns the drive
  */
 function pickDrive(folderArgument: string | undefined) {

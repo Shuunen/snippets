@@ -30,7 +30,7 @@ export function createMergeSession(): MergeSession {
 
 /**
  * Look for a known external merge tool on this machine, once per run
- * @param session the run's shared state, where the result is cached
+ * @param session - the run's shared state, where the result is cached
  * @returns the first found tool binary name, or '' if none is installed
  */
 function findExternalTool(session: MergeSession): string {
@@ -40,7 +40,7 @@ function findExternalTool(session: MergeSession): string {
 
 /**
  * Read each side's current content from disk
- * @param file the file being merged
+ * @param file - the file being merged
  * @returns each side's content
  */
 function readSides(file: SyncFile): BySide<string> {
@@ -49,7 +49,7 @@ function readSides(file: SyncFile): BySide<string> {
 
 /**
  * Each side's current in-memory content
- * @param file the file being merged
+ * @param file - the file being merged
  * @returns each side's content
  */
 function contentsOf(file: SyncFile): BySide<string> {
@@ -60,9 +60,9 @@ function contentsOf(file: SyncFile): BySide<string> {
  * Wait for the user to resolve every conflicting block in a file, freely navigating between them
  * with up/down before confirming a choice with left/right + Enter, re-rendering on every keypress
  * or terminal resize
- * @param fileContext the file being merged
- * @param conflictBlocks the file's conflicting blocks, in order
- * @param session the run's shared state
+ * @param fileContext - the file being merged
+ * @param conflictBlocks - the file's conflicting blocks, in order
+ * @param session - the run's shared state
  * @returns the final per-block choices, or an early exit
  */
 function resolveConflictBlocks(fileContext: FileContext, conflictBlocks: Block[], session: MergeSession): Promise<Side[] | 'abort' | 'external' | 'skip-file'> {
@@ -92,7 +92,7 @@ function resolveConflictBlocks(fileContext: FileContext, conflictBlocks: Block[]
 
 /**
  * Wait for the user to press one of a fixed set of keys
- * @param question the question to print
+ * @param question - the question to print
  * @returns the matched action's name
  */
 function waitForRetryChoice(question: string): Promise<string> {
@@ -110,8 +110,8 @@ function waitForRetryChoice(question: string): Promise<string> {
 
 /**
  * Hand a file pair off to whatever external merge tool is found on this machine
- * @param file the file to open externally
- * @param session the run's shared state
+ * @param file - the file to open externally
+ * @param session - the run's shared state
  * @returns 'external' once the tool has been closed, 'skipped' if none was found
  */
 function handOffToExternalTool(file: SyncFile, session: MergeSession): 'external' | 'skipped' {
@@ -135,8 +135,8 @@ export type FileTask = { file: SyncFile; fileIndex: number; fileTotal: number }
 
 /**
  * Write the merged content to both sides, then make the other side match what dconf actually holds
- * @param file the merged file
- * @param merged each side's merged content
+ * @param file - the merged file
+ * @param merged - each side's merged content
  * @returns 'resolved', or 'abort' if a write failed
  */
 async function writeMerged(file: SyncFile, merged: BySide<string>): Promise<'abort' | 'resolved'> {
@@ -168,8 +168,8 @@ async function writeMerged(file: SyncFile, merged: BySide<string>): Promise<'abo
 
 /**
  * Run the block-by-block interactive merge for one file, or hand off to an external tool
- * @param task the file to merge (its content may be stale after a previous attempt)
- * @param session the run's shared state
+ * @param task - the file to merge (its content may be stale after a previous attempt)
+ * @param session - the run's shared state
  * @returns the outcome
  */
 async function runOneAttempt(task: FileTask, session: MergeSession): Promise<'abort' | 'external' | 'resolved' | 'skipped'> {
@@ -185,8 +185,8 @@ async function runOneAttempt(task: FileTask, session: MergeSession): Promise<'ab
 
 /**
  * Interactively resolve one out-of-sync file, retrying until it's actually in sync or the user gives up
- * @param task the file to merge and its position among the files being merged
- * @param session the run's shared state
+ * @param task - the file to merge and its position among the files being merged
+ * @param session - the run's shared state
  * @returns the final outcome
  */
 export async function resolveFile(task: FileTask, session: MergeSession): Promise<'abort' | 'resolved' | 'skipped'> {

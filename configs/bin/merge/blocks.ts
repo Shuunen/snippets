@@ -11,8 +11,8 @@ export type Block = {
 
 /**
  * Build a block's per-side text for content that only exists on one side
- * @param side the side the text is on
- * @param text the raw text
+ * @param side - the side the text is on
+ * @param text - the raw text
  * @returns the text for both sides, the other one empty
  */
 function textOnSide(side: Side, text: string): BySide<string> {
@@ -26,7 +26,7 @@ type OneSidedOptions = { cutoffIndex: number; filters: NoiseFilters; side: Side;
  * of same-noise-status lines, so a noise line sitting next to a real one doesn't hide it. Blank lines
  * sitting between two real runs are folded into them, so an added function with blank lines between
  * its statements stays one block
- * @param options the chunk's text, the side it's on, and where it starts among that side's lines
+ * @param options - the chunk's text, the side it's on, and where it starts among that side's lines
  * @returns the resulting blocks, in order
  */
 function buildOneSidedBlocks(options: OneSidedOptions): Block[] {
@@ -45,7 +45,7 @@ type ModificationOptions = { cutoffs: NoiseCutoffs; filters: NoiseFilters; start
  * pair doesn't force a real change next to it into the same block, while blank pairs between two real
  * runs are folded into them (same as in a one-sided chunk). Otherwise (line counts differ,
  * so there's no clean line-by-line correspondence) the whole pair stays one block
- * @param options each side's text, where it starts, and the noise filters to judge it by
+ * @param options - each side's text, where it starts, and the noise filters to judge it by
  * @returns the resulting blocks, in order
  */
 function buildModificationBlocks(options: ModificationOptions): Block[] {
@@ -76,8 +76,8 @@ type BuildContext = {
 
 /**
  * Push a common (unchanged) block and advance both sides' line counters by its length
- * @param change the unchanged diff change
- * @param context the shared block-building state, mutated in place
+ * @param change - the unchanged diff change
+ * @param context - the shared block-building state, mutated in place
  */
 function pushCommonBlock(change: Change, context: BuildContext): void {
   const lineCount = splitKeepingNewlines(change.value).length
@@ -89,7 +89,7 @@ function pushCommonBlock(change: Change, context: BuildContext): void {
  * Whether a change falls under a section (on either side) matching one of the whole-block
  * exclusion patterns. Checked against the enclosing `[Header]`, not the change's own text, so a
  * change to a setting inside an existing, untouched section still gets excluded
- * @param context the shared block-building state
+ * @param context - the shared block-building state
  * @returns true if either side's current section matches
  */
 function matchesRemoveBlocks(context: BuildContext): boolean {
@@ -102,9 +102,9 @@ function matchesRemoveBlocks(context: BuildContext): boolean {
 /**
  * Push the blocks for a removed+added (modification) pair and advance both sides' line counters.
  * A pair whose enclosing section matches removeBlocksMatching is kept as a single noise block instead of being split
- * @param removed the removed diff change, on the repo side
- * @param added the paired added diff change, on the local side
- * @param context the shared block-building state, mutated in place
+ * @param removed - the removed diff change, on the repo side
+ * @param added - the paired added diff change, on the local side
+ * @param context - the shared block-building state, mutated in place
  */
 function pushModificationBlocks(removed: Change, added: Change, context: BuildContext): void {
   const { blocks, cursor, cutoffs, filters } = context
@@ -117,9 +117,9 @@ function pushModificationBlocks(removed: Change, added: Change, context: BuildCo
 /**
  * Push the blocks for a one-sided (pure addition or removal) diff change and advance that side's
  * line counter. A change whose enclosing section matches removeBlocksMatching is kept as a single noise block instead of being split
- * @param change the removed or added diff change
- * @param side which side this change is on
- * @param context the shared block-building state, mutated in place
+ * @param change - the removed or added diff change
+ * @param side - which side this change is on
+ * @param context - the shared block-building state, mutated in place
  */
 function pushOneSidedBlock(change: Change, side: Side, context: BuildContext): void {
   const { blocks, cursor, cutoffs, filters } = context
@@ -139,8 +139,8 @@ function pushOneSidedBlock(change: Change, side: Side, context: BuildContext): v
  * a single noise line inside an otherwise real change gets carved out into its own block, whereas
  * blank lines inside a real change stay part of it. Changes separated by an unchanged blank line
  * stay separate blocks, so each one can still be decided on its own
- * @param contents each side's file content
- * @param filters the noise filters to judge changes by
+ * @param contents - each side's file content
+ * @param filters - the noise filters to judge changes by
  * @returns the ordered list of blocks
  */
 export function computeBlocks(contents: BySide<string>, filters: NoiseFilters = {}): Block[] {
@@ -171,7 +171,7 @@ export function computeBlocks(contents: BySide<string>, filters: NoiseFilters = 
 
 /**
  * The blocks a user actually has to decide on : conflicts that noise filters couldn't auto-resolve
- * @param blocks the full ordered list of blocks
+ * @param blocks - the full ordered list of blocks
  * @returns the conflicting, non-noise blocks, in order
  */
 export function conflictsOf(blocks: Block[]): Block[] {
@@ -180,7 +180,7 @@ export function conflictsOf(blocks: Block[]): Block[] {
 
 /**
  * Split a block's raw text into display lines, dropping the trailing empty line the diff library adds
- * @param text the raw block text
+ * @param text - the raw block text
  * @returns the display lines
  */
 export function linesOf(text: string): string[] {
@@ -192,8 +192,8 @@ export function linesOf(text: string): string[] {
  * identical on both sides already ; noise blocks are left untouched, each side keeping its own
  * ignorable text (a stale backup timestamp shouldn't overwrite the live one, or vice versa) ;
  * only genuinely resolved conflicts write the chosen text to both sides
- * @param blocks the blocks, in order
- * @param choices one choice per non-noise conflicting block, in order
+ * @param blocks - the blocks, in order
+ * @param choices - one choice per non-noise conflicting block, in order
  * @returns the merged content for each side, ready to be written to its own file
  */
 export function applyChoices(blocks: Block[], choices: Side[]): BySide<string> {

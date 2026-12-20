@@ -12,7 +12,7 @@ export const backupPath = path.join(import.meta.dirname, '..', '..', 'files')
 
 /**
  * Whether a file must keep its windows line endings : qbtheme files don't like unix ones
- * @param filepath the file path
+ * @param filepath - the file path
  * @returns true if its carriage returns must be left alone
  */
 function keepsCarriageReturn(filepath: string): boolean {
@@ -27,8 +27,8 @@ export type LoadOptions = {
  * Read a file from disk, normalizing its line endings in memory and, unless the caller forbids it,
  * on disk too. Reading is the only thing a `--dry` or `--report` run is allowed to do, which is why
  * the rewrite is opt-in rather than an unconditional side effect of looking at a file.
- * @param filepath the file path
- * @param options whether the file may be rewritten
+ * @param filepath - the file path
+ * @param options - whether the file may be rewritten
  * @returns the file details
  */
 async function getDetails(filepath: string, options: LoadOptions): Promise<FileDetails> {
@@ -47,7 +47,7 @@ async function getDetails(filepath: string, options: LoadOptions): Promise<FileD
 
 /**
  * Where the backup copy of a config lives in this repo
- * @param config the config
+ * @param config - the config
  * @returns the backup file path
  */
 function backupPathOf(config: Config): string {
@@ -56,7 +56,7 @@ function backupPathOf(config: Config): string {
 
 /**
  * Keep only the noise filters out of a config, leaving its paths behind
- * @param config the config
+ * @param config - the config
  * @returns its noise filters
  */
 function filtersOf(config: Config): NoiseFilters {
@@ -66,8 +66,8 @@ function filtersOf(config: Config): NoiseFilters {
 
 /**
  * Read the local side of a config. A dconf folder that cannot be dumped (no dconf, no session bus) is skipped, not mistaken for an empty one
- * @param config the config
- * @param options whether the file may be rewritten
+ * @param config - the config
+ * @param options - whether the file may be rewritten
  * @returns the file details, undefined when a dconf folder was skipped
  */
 async function getLocalDetails(config: Config, options: LoadOptions): Promise<FileDetails | undefined> {
@@ -82,8 +82,8 @@ async function getLocalDetails(config: Config, options: LoadOptions): Promise<Fi
 
 /**
  * Read both sides of every config off disk and work out which ones are already in sync
- * @param configs the configs to load
- * @param options whether files may be rewritten with unix line endings
+ * @param configs - the configs to load
+ * @param options - whether files may be rewritten with unix line endings
  * @returns one entry per config
  */
 export function loadFiles(configs: Config[], options: LoadOptions): Promise<SyncFile[]> {

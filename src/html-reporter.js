@@ -39,8 +39,8 @@ export class HtmlReporter {
 
   /**
    *
-   * @param {number} index the index
-   * @param {Function} color the color to use
+   * @param {number} index - the index
+   * @param {Function} color - the color to use
    * @returns {string} the readable string
    */
   readable(index, color) {
@@ -92,7 +92,7 @@ export class HtmlReporter {
 
   /**
    * Set the state of the scanner
-   * @param {string} newState the new state
+   * @param {string} newState - the new state
    */
   setState(newState) {
     if (this.debug) {

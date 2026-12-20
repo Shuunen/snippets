@@ -45,7 +45,7 @@ const report = createReport()
 /**
  * Bring one file in sync when it can be done without asking : create a missing side, or note that
  * both sides already agree. A file differing on both sides is only suggested for merging
- * @param file the file to synchronize
+ * @param file - the file to synchronize
  */
 async function sync(file: SyncFile): Promise<void> {
   const { areEquals, sides } = file
@@ -75,7 +75,7 @@ async function sync(file: SyncFile): Promise<void> {
 
 /**
  * Interactively merge every out-of-sync file, one at a time, using the terminal merge UI
- * @param outOfSyncFiles the files that still need merging
+ * @param outOfSyncFiles - the files that still need merging
  * @returns true if at least one repo file ended up with different content than before merging
  */
 async function mergeOutOfSyncFiles(outOfSyncFiles: SyncFile[]): Promise<boolean> {
@@ -99,7 +99,7 @@ async function mergeOutOfSyncFiles(outOfSyncFiles: SyncFile[]): Promise<boolean>
 
 /**
  * Print everything the run gathered, quietest first
- * @param gathered the run's report
+ * @param gathered - the run's report
  */
 function printReport(gathered: Report): void {
   for (const error of gathered.errors) logger.error(red(error))
