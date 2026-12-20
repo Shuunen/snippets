@@ -41,14 +41,14 @@ async function logClear() {
 }
 
 /**
- * @param  {Date[] | string[]} stuff things to add to the log
+ * @param  {Date[] | string[]} stuff - things to add to the log
  */
 async function logAdd(...stuff) {
   await fs.appendFile(logFile, `${stuff.join(' ')}\n`)
 }
 
 /**
- * @param {string} cmd shell command to execute
+ * @param {string} cmd - shell command to execute
  * @returns {string} the output of the command whether it's stdout or stderr
  */
 function shellCommand(cmd) {
@@ -61,14 +61,14 @@ function shellCommand(cmd) {
 }
 
 /**
- * @param {string} filePath the path of the file to delete
+ * @param {string} filePath - the path of the file to delete
  */
 async function deleteFile(filePath) {
   await fs.unlink(filePath).catch(() => 'ok')
 }
 
 /**
- * @param {string} filePath the path of the file to get the size of
+ * @param {string} filePath - the path of the file to get the size of
  * @returns {Promise<number>} the size of the file in bytes
  */
 async function getFileSize(filePath) {
@@ -77,7 +77,7 @@ async function getFileSize(filePath) {
 }
 
 /**
- * @param {string} filePath the path of the file to get the duration of
+ * @param {string} filePath - the path of the file to get the duration of
  * @returns {Promise<Metadata>} the metadata of the video file
  */
 async function getVideoMetadata(filePath) {
@@ -92,8 +92,8 @@ async function getVideoMetadata(filePath) {
 }
 
 /**
- * @param {number} totalSeconds the total seconds to take the screenshot at
- * @param {Metadata} metadata the metadata of the video file
+ * @param {number} totalSeconds - the total seconds to take the screenshot at
+ * @param {Metadata} metadata - the metadata of the video file
  * @returns {Task} task object containing the screenPath, totalSeconds and videoPath
  */
 function getTask(totalSeconds, metadata) {
@@ -105,7 +105,7 @@ function getTask(totalSeconds, metadata) {
 }
 
 /**
- * @param {string} input the user input
+ * @param {string} input - the user input
  * @returns {Promise<Task[]>} an array of tasks to take screenshots at the specified times
  */
 async function getTasks(input) {
@@ -120,7 +120,7 @@ async function getTasks(input) {
 }
 
 /**
- * @param {string} input the user input
+ * @param {string} input - the user input
  */
 async function takeScreenAt(input) {
   await logAdd(`Input : "${input}"`)

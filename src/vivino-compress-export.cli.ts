@@ -21,7 +21,7 @@ async function logClear() {
 
 /**
  * Add stuff to the log file
- * @param stuff things to add to the log
+ * @param stuff - things to add to the log
  */
 async function logAdd(...stuff: Date[] | string[]) {
   await fs.appendFile(logFile, `${stuff.join(' ')}\n`)

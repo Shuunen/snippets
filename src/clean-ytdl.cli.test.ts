@@ -4,6 +4,16 @@ import { checkFile, checkFiles, cleanFileName, count, currentFolder, deleteFile,
 // oxlint-disable-next-line vitest/prefer-import-in-mock
 vi.mock('node:fs')
 
+/**
+ * Create an automocked Stats instance
+ * @param isFile - what stats.isFile() should return
+ * @returns the mocked stats
+ */
+function createStats(isFile: boolean) {
+  const stats: fs.Stats = Object.assign(Object.create(fs.Stats.prototype), { isFile: () => isFile })
+  return stats
+}
+
 describe('clean-ytdl', () => {
   beforeEach(async () => {
     resetCount()
@@ -53,8 +63,7 @@ describe('clean-ytdl', () => {
   })
 
   it('fileExists A should return true when file exists', () => {
-    const mockStats = { isFile: () => true }
-    vi.mocked(fs.statSync).mockReturnValue(mockStats as fs.Stats)
+    vi.mocked(fs.statSync).mockReturnValue(createStats(true))
     expect(fileExists('/path/to/file.mp4')).toMatchInlineSnapshot(`true`)
     expect(fs.statSync).toHaveBeenCalledWith('/path/to/file.mp4')
   })
@@ -67,8 +76,7 @@ describe('clean-ytdl', () => {
   })
 
   it('fileExists C should return false when path is not a file', () => {
-    const mockStats = { isFile: () => false }
-    vi.mocked(fs.statSync).mockReturnValue(mockStats as fs.Stats)
+    vi.mocked(fs.statSync).mockReturnValue(createStats(false))
     expect(fileExists('/path/to/directory')).toMatchInlineSnapshot(`false`)
   })
 
@@ -136,7 +144,7 @@ describe('clean-ytdl', () => {
   it('checkFile D should delete duplicate files', () => {
     const mockUnlinkSync = vi.mocked(fs.unlinkSync)
     const mockStatSync = vi.mocked(fs.statSync)
-    mockStatSync.mockReturnValue({ isFile: () => true } as fs.Stats)
+    mockStatSync.mockReturnValue(createStats(true))
     checkFile('video (2160p_25fps_AV1-128kbit_AAC-French).mp4')
     expect(mockUnlinkSync).toHaveBeenCalled()
     expect(count.deleted).toMatchInlineSnapshot(`1`)

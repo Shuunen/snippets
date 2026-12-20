@@ -10,7 +10,7 @@ export type ResizeEvent = { kind: 'resize' }
 
 /**
  * Turn on raw keypress mode on stdin, run the callback, then always turn it back off
- * @param run the callback to run while raw mode is on
+ * @param run - the callback to run while raw mode is on
  * @returns the callback's result
  */
 export async function withRawKeypresses<Outcome>(run: () => Promise<Outcome>): Promise<Outcome> {
@@ -27,7 +27,7 @@ export async function withRawKeypresses<Outcome>(run: () => Promise<Outcome>): P
 
 /**
  * Wait for the next keypress, resolving with undefined instead of throwing if aborted first
- * @param signal used to cancel the wait once the other race branch wins
+ * @param signal - used to cancel the wait once the other race branch wins
  * @returns the keypress event, or undefined if aborted
  */
 async function nextKeypress(signal: AbortSignal): Promise<KeypressEvent | undefined> {
@@ -41,7 +41,7 @@ async function nextKeypress(signal: AbortSignal): Promise<KeypressEvent | undefi
 
 /**
  * Wait for the next terminal resize, resolving with undefined instead of throwing if aborted first
- * @param signal used to cancel the wait once the other race branch wins
+ * @param signal - used to cancel the wait once the other race branch wins
  * @returns the resize event, or undefined if aborted
  */
 async function nextResize(signal: AbortSignal): Promise<ResizeEvent | undefined> {

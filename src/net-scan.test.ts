@@ -57,8 +57,8 @@ const mac2 = 'AABBCCDDEEFF'
 
 /**
  * Create a found device
- * @param ip the ip
- * @param mac the mac
+ * @param ip - the ip
+ * @param mac - the mac
  * @returns the device
  */
 function device(ip: string, mac: string): FoundDevice {
@@ -67,9 +67,9 @@ function device(ip: string, mac: string): FoundDevice {
 
 /**
  * Create a tracked device
- * @param ip the ip
- * @param mac the mac
- * @param online true if online
+ * @param ip - the ip
+ * @param mac - the mac
+ * @param online - true if online
  * @returns the device
  */
 function tracked(ip: string, mac: string, online = true): TrackedDevice {
@@ -84,9 +84,9 @@ const longLabel = (item: FoundDevice) => `${item.ip} a very long name that canno
 
 /**
  * Create a network interface address
- * @param address the ip
- * @param mac the mac
- * @param extra the properties to change
+ * @param address - the ip
+ * @param mac - the mac
+ * @param extra - the properties to change
  * @returns the address
  */
 function networkInfo(address: string, mac: string, extra: Partial<NetworkInterfaceInfo> = {}) {
@@ -95,9 +95,9 @@ function networkInfo(address: string, mac: string, extra: Partial<NetworkInterfa
 
 /**
  * Build a DNS answer packet
- * @param records the encoded records following the header
- * @param questions the number of questions
- * @param answers the number of answers
+ * @param records - the encoded records following the header
+ * @param questions - the number of questions
+ * @param answers - the number of answers
  * @returns the packet
  */
 function packet(records: Buffer[], questions: number, answers: number) {
@@ -109,8 +109,8 @@ function packet(records: Buffer[], questions: number, answers: number) {
 const question = buildDnsQuery('4.1.168.192.in-addr.arpa', 12, 1).subarray(12)
 /**
  * Build a PTR record using a compression pointer for its name
- * @param type the record type
- * @param target the name in the data
+ * @param type - the record type
+ * @param target - the name in the data
  * @returns the record
  */
 function record(type: number, target: string) {
@@ -121,9 +121,9 @@ function record(type: number, target: string) {
 
 /**
  * Encode a NetBIOS name entry
- * @param name the name
- * @param suffix the suffix byte
- * @param flags the flags
+ * @param name - the name
+ * @param suffix - the suffix byte
+ * @param flags - the flags
  * @returns the 18 bytes entry
  */
 function entry(name: string, suffix: number, flags: number) {
@@ -190,11 +190,14 @@ describe('net-scan storage', () => {
   it('updateStoreContent C works on an empty file', () => {
     expect(updateStoreContent('', mac1, 'Tv')).toBe(`${mac1}=Tv\n`)
   })
+
   describe('files', () => {
     let folder = ''
+
     beforeEach(() => {
       folder = mkdtempSync(path.join(tmpdir(), 'net-scan-'))
     })
+
     afterEach(() => {
       rmSync(folder, { force: true, recursive: true })
     })

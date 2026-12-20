@@ -190,7 +190,7 @@ const reportChromeLines = 10
 
 /**
  * Remove control characters and ANSI escapes, trim and cap the length of a text coming from the network or a file
- * @param text the raw text
+ * @param text - the raw text
  * @returns the safe text
  */
 export function sanitizeText(text: string) {
@@ -202,7 +202,7 @@ export function sanitizeText(text: string) {
 
 /**
  * Normalize a MAC address like aa:bb:cc:dd:ee:ff or AA-BB-CC-DD-EE-FF
- * @param raw the raw MAC address
+ * @param raw - the raw MAC address
  * @returns 12 uppercase hexadecimal chars, or undefined if it is not a MAC address
  */
 export function normalizeMac(raw: string) {
@@ -212,7 +212,7 @@ export function normalizeMac(raw: string) {
 
 /**
  * Show a MAC address with colons between the bytes
- * @param mac the normalized MAC address
+ * @param mac - the normalized MAC address
  * @returns the address like 38:05:25:32:32:27
  */
 export function formatMac(mac: string) {
@@ -221,7 +221,7 @@ export function formatMac(mac: string) {
 
 /**
  * Tell if a MAC address is randomized, like the private addresses of phones
- * @param mac the normalized MAC address
+ * @param mac - the normalized MAC address
  * @returns true if the locally administered bit is set
  */
 export function isLocallyAdministered(mac: string) {
@@ -230,7 +230,7 @@ export function isLocallyAdministered(mac: string) {
 
 /**
  * Tell if a MAC address cannot be a device : multicast or broadcast
- * @param mac the normalized MAC address
+ * @param mac - the normalized MAC address
  * @returns true if it should be ignored
  */
 function isGroupMac(mac: string) {
@@ -239,8 +239,8 @@ function isGroupMac(mac: string) {
 
 /**
  * Build the label shown and stored for a device
- * @param name the name found on the network
- * @param vendor the vendor found in the MAC database
+ * @param name - the name found on the network
+ * @param vendor - the vendor found in the MAC database
  * @returns a label like "Steam Link (Valve Corporation)", "??? (Valve Corporation)" or "??? (???)"
  */
 export function buildLabel(name: string | undefined, vendor: string | undefined) {
@@ -249,7 +249,7 @@ export function buildLabel(name: string | undefined, vendor: string | undefined)
 
 /**
  * Read the MAC address at the start of a MAC=label line
- * @param line the line
+ * @param line - the line
  * @returns the normalized MAC address, undefined for comments and malformed lines
  */
 function macOfLine(line: string) {
@@ -259,7 +259,7 @@ function macOfLine(line: string) {
 
 /**
  * Read the storage file content
- * @param content the text file content
+ * @param content - the text file content
  * @returns the label of each MAC address, the last line wins if a MAC is duplicated
  */
 export function readLabels(content: string) {
@@ -273,9 +273,9 @@ export function readLabels(content: string) {
 
 /**
  * Change the label of one device in the storage file content, every other line is kept as is
- * @param content the current text file content
- * @param mac the normalized MAC address
- * @param label the new label
+ * @param content - the current text file content
+ * @param mac - the normalized MAC address
+ * @param label - the new label
  * @returns the new text file content
  */
 export function updateStoreContent(content: string, mac: string, label: string) {
@@ -292,7 +292,7 @@ export function updateStoreContent(content: string, mac: string, label: string) 
 
 /**
  * Make sure the storage file exists
- * @param file the storage file
+ * @param file - the storage file
  * @returns true if the file already existed
  */
 export function ensureStore(file: string) {
@@ -304,8 +304,8 @@ export function ensureStore(file: string) {
 /**
  * Replace a file with a new content : a temporary file is written then renamed over it, so a crash never leaves half a file.
  * It also works on network shares like smb mounts, which refuse to open an existing file for writing, and not copyFileSync either.
- * @param file the file to replace
- * @param content the new content
+ * @param file - the file to replace
+ * @param content - the new content
  */
 function replaceFile(file: string, content: Buffer | string) {
   const temporaryFile = `${file}.tmp`
@@ -321,12 +321,12 @@ function replaceFile(file: string, content: Buffer | string) {
 
 /**
  * Save the label of a device : the first save of a run backs up the previous file in a .bak, then the file is replaced atomically
- * @param file the storage file
- * @param entry the device to save
- * @param entry.label the new label
- * @param entry.mac the normalized MAC address
- * @param session the state shared by the saves of one run
- * @param session.backedUp true once the .bak is done, or when there was nothing to back up
+ * @param file - the storage file
+ * @param entry - the device to save
+ * @param entry.label - the new label
+ * @param entry.mac - the normalized MAC address
+ * @param session - the state shared by the saves of one run
+ * @param session.backedUp - true once the .bak is done, or when there was nothing to back up
  */
 export function saveLabel(file: string, entry: { label: string; mac: string }, session: { backedUp: boolean }) {
   if (!session.backedUp) {
@@ -338,7 +338,7 @@ export function saveLabel(file: string, entry: { label: string; mac: string }, s
 
 /**
  * Convert an IPv4 address to a number
- * @param ip the address like 192.168.1.2
+ * @param ip - the address like 192.168.1.2
  * @returns the number
  */
 export function ipToInt(ip: string) {
@@ -347,7 +347,7 @@ export function ipToInt(ip: string) {
 
 /**
  * Convert a number to an IPv4 address
- * @param value the number
+ * @param value - the number
  * @returns the address like 192.168.1.2
  */
 export function intToIp(value: number) {
@@ -362,8 +362,8 @@ export function intToIp(value: number) {
 
 /**
  * List the hosts of a subnet, a subnet bigger than a /22 is reduced to the /22 containing the address
- * @param ip the address of the machine in this subnet
- * @param netmask the netmask like 255.255.255.0
+ * @param ip - the address of the machine in this subnet
+ * @param netmask - the netmask like 255.255.255.0
  * @returns every host address, network and broadcast addresses excluded
  */
 export function subnetHosts(ip: string, netmask: string) {
@@ -377,7 +377,7 @@ export function subnetHosts(ip: string, netmask: string) {
 
 /**
  * Pick the real active networks of this machine, virtual interfaces are ignored
- * @param interfaces the network interfaces as given by node:os
+ * @param interfaces - the network interfaces as given by node:os
  * @returns one target per subnet, a subnet shared by several interfaces is scanned once
  */
 export function pickTargets(interfaces: NodeJS.Dict<NetworkInterfaceInfo[]>) {
@@ -401,7 +401,7 @@ export function pickTargets(interfaces: NodeJS.Dict<NetworkInterfaceInfo[]>) {
 
 /**
  * Read the output of "ip -4 neigh show"
- * @param output the command output
+ * @param output - the command output
  * @returns the neighbors having a known MAC address
  */
 export function parseIpNeigh(output: string) {
@@ -416,7 +416,7 @@ export function parseIpNeigh(output: string) {
 
 /**
  * Read the output of "ip -4 route show default"
- * @param output the command output
+ * @param output - the command output
  * @returns the gateway addresses, they know the DHCP names of the devices while the system resolver often does not
  */
 export function parseDefaultGateways(output: string) {
@@ -428,7 +428,7 @@ export function parseDefaultGateways(output: string) {
 
 /**
  * Read the content of /proc/net/arp
- * @param content the file content
+ * @param content - the file content
  * @returns the neighbors having a complete entry
  */
 export function parseProcNetArp(content: string) {
@@ -443,7 +443,7 @@ export function parseProcNetArp(content: string) {
 
 /**
  * Read the output of "arp -a" on Windows
- * @param output the command output
+ * @param output - the command output
  * @returns the neighbors, multicast and broadcast addresses excluded
  */
 export function parseArpA(output: string) {
@@ -458,7 +458,7 @@ export function parseArpA(output: string) {
 
 /**
  * Split a CSV line, the quoted fields can contain commas
- * @param line the line
+ * @param line - the line
  * @returns the fields
  */
 function splitCsvLine(line: string) {
@@ -467,7 +467,7 @@ function splitCsvLine(line: string) {
 
 /**
  * Read the IEEE oui.csv file
- * @param csv the file content
+ * @param csv - the file content
  * @returns the vendor of each 6 chars prefix
  */
 export function parseOui(csv: string) {
@@ -481,8 +481,8 @@ export function parseOui(csv: string) {
 
 /**
  * Find the vendor of a MAC address
- * @param vendors the vendors by prefix
- * @param mac the normalized MAC address
+ * @param vendors - the vendors by prefix
+ * @param mac - the normalized MAC address
  * @returns the vendor, if known
  */
 export function lookupVendor(vendors: ReadonlyMap<string, string>, mac: string) {
@@ -491,8 +491,8 @@ export function lookupVendor(vendors: ReadonlyMap<string, string>, mac: string) 
 
 /**
  * Tell if the vendors file should be downloaded again
- * @param modifiedAtMs the file modification time, undefined if there is no file
- * @param nowMs the current time
+ * @param modifiedAtMs - the file modification time, undefined if there is no file
+ * @param nowMs - the current time
  * @returns true if the file is missing or too old
  */
 export function isOuiStale(modifiedAtMs: number | undefined, nowMs: number) {
@@ -501,9 +501,9 @@ export function isOuiStale(modifiedAtMs: number | undefined, nowMs: number) {
 
 /**
  * Build a DNS query
- * @param name the name to ask
- * @param type the record type
- * @param classCode the class
+ * @param name - the name to ask
+ * @param type - the record type
+ * @param classCode - the class
  * @returns the packet
  */
 export function buildDnsQuery(name: string, type: number, classCode: number) {
@@ -518,7 +518,7 @@ export function buildDnsQuery(name: string, type: number, classCode: number) {
 
 /**
  * Build the mDNS question asking the name of an IP address
- * @param ip the address
+ * @param ip - the address
  * @returns the packet, the unicast bit is set so the device answers us directly
  */
 export function buildMdnsQuery(ip: string) {
@@ -541,8 +541,8 @@ export function buildNbstatQuery() {
 
 /**
  * Read a DNS name, following compression pointers
- * @param buffer the packet
- * @param start where the name starts
+ * @param buffer - the packet
+ * @param start - where the name starts
  * @returns the name and the offset following it
  */
 function readDnsName(buffer: Buffer, start: number) {
@@ -567,7 +567,7 @@ function readDnsName(buffer: Buffer, start: number) {
 
 /**
  * Read the host name of an mDNS answer
- * @param buffer the packet
+ * @param buffer - the packet
  * @returns the name without .local, undefined if there is no PTR answer
  */
 export function parseMdnsAnswer(buffer: Buffer) {
@@ -589,7 +589,7 @@ export function parseMdnsAnswer(buffer: Buffer) {
 
 /**
  * Read the computer name of a NetBIOS node status answer
- * @param buffer the packet
+ * @param buffer - the packet
  * @returns the name, undefined if there is none
  */
 export function parseNbstatAnswer(buffer: Buffer) {
@@ -609,7 +609,7 @@ export function parseNbstatAnswer(buffer: Buffer) {
 
 /**
  * Format a response time for the report
- * @param responseMs the duration in milliseconds
+ * @param responseMs - the duration in milliseconds
  * @returns a rounded text like "34 ms", "-" if unknown
  */
 export function formatResponseTime(responseMs: number | undefined) {
@@ -619,7 +619,7 @@ export function formatResponseTime(responseMs: number | undefined) {
 
 /**
  * Pick the best name, the mDNS one is the most reliable
- * @param names every name found by source
+ * @param names - every name found by source
  * @returns the best name, undefined if there is none
  */
 export function bestName(names: FoundDevice['names']) {
@@ -628,10 +628,10 @@ export function bestName(names: FoundDevice['names']) {
 
 /**
  * Concatenate everything collected on a device that the other columns do not show : vendor and names not in the label, ports, and tracking
- * @param device the device
- * @param context what the table already shows
- * @param context.label the name column text
- * @param context.vendor the vendor found in the MAC database
+ * @param device - the device
+ * @param context - what the table already shows
+ * @param context.label - the name column text
+ * @param context.vendor - the vendor found in the MAC database
  * @returns the hints like "mdns: Phone | open: ssh, https | random mac", "-" if there is nothing to tell
  */
 export function buildHints(device: FoundDevice & { appearedLater?: boolean; missed?: number }, context: { label: string; vendor?: string }) {
@@ -651,11 +651,11 @@ export function buildHints(device: FoundDevice & { appearedLater?: boolean; miss
 
 /**
  * Track the devices seen by a sweep
- * @param previous the devices known before this sweep
- * @param found the devices seen by this sweep
- * @param options the sweep options
- * @param options.baseline true for the first sweep, nothing is announced
- * @param options.nowMs the current time
+ * @param previous - the devices known before this sweep
+ * @param found - the devices seen by this sweep
+ * @param options - the sweep options
+ * @param options.baseline - true for the first sweep, nothing is announced
+ * @param options.nowMs - the current time
  * @returns the updated devices, and the ones that just appeared
  */
 export function applySweep(previous: ReadonlyMap<string, TrackedDevice>, found: readonly FoundDevice[], options: { baseline: boolean; nowMs: number }) {
@@ -693,8 +693,8 @@ export function applySweep(previous: ReadonlyMap<string, TrackedDevice>, found: 
 
 /**
  * Compare two devices by IP address
- * @param first the first device
- * @param second the second device
+ * @param first - the first device
+ * @param second - the second device
  * @returns the sort order
  */
 export function compareByIp(first: FoundDevice, second: FoundDevice) {
@@ -703,8 +703,8 @@ export function compareByIp(first: FoundDevice, second: FoundDevice) {
 
 /**
  * Describe the devices that just appeared
- * @param devices the new devices
- * @param labelOf gives the label of a device
+ * @param devices - the new devices
+ * @param labelOf - gives the label of a device
  * @returns the notification text
  */
 export function describeAppeared(devices: readonly FoundDevice[], labelOf: (device: FoundDevice) => string) {
@@ -714,12 +714,12 @@ export function describeAppeared(devices: readonly FoundDevice[], labelOf: (devi
 
 /**
  * Build the commands showing a desktop notification, the text is only given as arguments, never to a shell
- * @param context where the cli runs
- * @param context.environment the environment variables
- * @param context.platform the platform
- * @param message the notification
- * @param message.body the notification text
- * @param message.title the notification title
+ * @param context - where the cli runs
+ * @param context.environment - the environment variables
+ * @param context.platform - the platform
+ * @param message - the notification
+ * @param message.body - the notification text
+ * @param message.title - the notification title
  * @returns the commands to run, empty if there is no desktop
  */
 export function buildNotificationCommands(context: { environment: NodeJS.ProcessEnv; platform: string }, message: { body: string; title: string }) {
@@ -729,8 +729,8 @@ export function buildNotificationCommands(context: { environment: NodeJS.Process
 
 /**
  * Handle a key
- * @param view the devices and the ui
- * @param key the pressed key
+ * @param view - the devices and the ui
+ * @param key - the pressed key
  * @returns the new ui, and what to do
  */
 export function handleKey(view: View, key: Key): KeyResult {
@@ -741,8 +741,8 @@ export function handleKey(view: View, key: Key): KeyResult {
 
 /**
  * Handle a key while browsing the devices
- * @param view the devices and the ui
- * @param key the pressed key
+ * @param view - the devices and the ui
+ * @param key - the pressed key
  * @returns the new ui, and what to do
  */
 function handleBrowseKey(view: View, key: Key): KeyResult {
@@ -768,9 +768,9 @@ function handleBrowseKey(view: View, key: Key): KeyResult {
 
 /**
  * Handle a key while editing a name
- * @param view the devices and the ui
- * @param edit the text being edited
- * @param key the pressed key
+ * @param view - the devices and the ui
+ * @param edit - the text being edited
+ * @param key - the pressed key
  * @returns the new ui, and what to do
  */
 function handleEditKey(view: View, edit: EditState, key: Key): KeyResult {
@@ -798,8 +798,8 @@ function handleEditKey(view: View, edit: EditState, key: Key): KeyResult {
 
 /**
  * Tell if a device is known, new or unknown : a label with "???" means the cli could not identify the device, whatever the storage says
- * @param view the devices and the ui
- * @param device the device
+ * @param view - the devices and the ui
+ * @param device - the device
  * @returns unknown if the label has "???", else new if the device is not in the storage file or appeared after the first scan, else known
  */
 export function classifyDevice(view: View, device: FoundDevice & { appearedLater?: boolean }) {
@@ -811,8 +811,8 @@ type ColumnWidths = { hints: number; ip: number; name: number; network: number; 
 
 /**
  * Get the text of the cells of a device, except its name
- * @param view the devices and the ui
- * @param device the device
+ * @param view - the devices and the ui
+ * @param device - the device
  * @returns the cells
  */
 function cellsOf(view: View, device: TrackedDevice) {
@@ -835,7 +835,7 @@ const wideRegex = /\p{Emoji_Presentation}|\uFE0F|[\u1100-\u115F\u2E80-\uA4CF\uAC
 
 /**
  * Split a text in the characters a user sees, so an emoji or an accented letter is never cut in two
- * @param text the text
+ * @param text - the text
  * @returns the characters
  */
 function splitGraphemes(text: string) {
@@ -844,7 +844,7 @@ function splitGraphemes(text: string) {
 
 /**
  * Measure the columns a text takes in a terminal
- * @param text the text
+ * @param text - the text
  * @returns the width, an emoji counts for 2
  */
 export function displayWidth(text: string) {
@@ -853,8 +853,8 @@ export function displayWidth(text: string) {
 
 /**
  * Take the first characters that fit a width
- * @param graphemes the characters
- * @param max the width available
+ * @param graphemes - the characters
+ * @param max - the width available
  * @returns the characters taken
  */
 function takeWidth(graphemes: readonly string[], max: number) {
@@ -870,8 +870,8 @@ function takeWidth(graphemes: readonly string[], max: number) {
 
 /**
  * Pad a text with spaces on the right up to a width, wide characters included
- * @param text the text
- * @param width the width wanted
+ * @param text - the text
+ * @param width - the width wanted
  * @returns the padded text
  */
 function padEndDisplay(text: string, width: number) {
@@ -880,8 +880,8 @@ function padEndDisplay(text: string, width: number) {
 
 /**
  * Shorten a text with an ellipsis so it fits a width
- * @param text the text
- * @param max the width available
+ * @param text - the text
+ * @param max - the width available
  * @returns the text, ending with … if it was cut
  */
 export function ellipsize(text: string, max: number) {
@@ -891,9 +891,9 @@ export function ellipsize(text: string, max: number) {
 
 /**
  * Shorten the name being edited so the cursor stays visible, the start is cut when the cursor is far in the text
- * @param before the text before the cursor
- * @param after the text after the cursor
- * @param max the width available
+ * @param before - the text before the cursor
+ * @param after - the text after the cursor
+ * @param max - the width available
  * @returns the text with its cursor mark, with … where it was cut
  */
 function ellipsizeAroundCursor(before: string, after: string, max: number) {
@@ -911,7 +911,7 @@ function ellipsizeAroundCursor(before: string, after: string, max: number) {
 /**
  * Size the columns to the widest cell, so the gap between two columns is the same everywhere.
  * When the terminal is too narrow the name column shrinks first, then the hints get what is left, both end with an ellipsis.
- * @param view the devices and the ui
+ * @param view - the devices and the ui
  * @returns the width of each column
  */
 function columnWidths(view: View): ColumnWidths {
@@ -932,9 +932,9 @@ function columnWidths(view: View): ColumnWidths {
 
 /**
  * Join the cells of a line with the same gap between all the columns
- * @param prefix the selection marker, 2 chars
- * @param cells the text of each column, the hints are only there when shown
- * @param widths the width of each column
+ * @param prefix - the selection marker, 2 chars
+ * @param cells - the text of each column, the hints are only there when shown
+ * @param widths - the width of each column
  * @returns the line
  */
 function joinCells(prefix: string, cells: { hints?: string; ip: string; mac: string; name: string; network?: string; response: string }, widths: ColumnWidths) {
@@ -950,9 +950,9 @@ function joinCells(prefix: string, cells: { hints?: string; ip: string; mac: str
 
 /**
  * Format one row of the report
- * @param view the devices and the ui
- * @param device the device
- * @param widths the width of each column
+ * @param view - the devices and the ui
+ * @param device - the device
+ * @param widths - the width of each column
  * @returns the colored row
  */
 function formatRow(view: View, device: TrackedDevice, widths: ColumnWidths) {
@@ -972,9 +972,9 @@ function formatRow(view: View, device: TrackedDevice, widths: ColumnWidths) {
 
 /**
  * Paint the row of a device that answered the last sweep
- * @param row the row
- * @param kind known, new or unknown
- * @param isSelected true if the row is the selected one
+ * @param row - the row
+ * @param kind - known, new or unknown
+ * @param isSelected - true if the row is the selected one
  * @returns the colored row
  */
 function paintPresentRow(row: string, kind: string, isSelected: boolean) {
@@ -985,8 +985,8 @@ function paintPresentRow(row: string, kind: string, isSelected: boolean) {
 
 /**
  * Paint the row of a device that did not answer the last sweep
- * @param row the row
- * @param kind known, new or unknown
+ * @param row - the row
+ * @param kind - known, new or unknown
  * @returns the dimmed row, yellow if the device is unknown
  */
 function paintOfflineRow(row: string, kind: string) {
@@ -995,7 +995,7 @@ function paintOfflineRow(row: string, kind: string) {
 
 /**
  * Format the progress line shown above the table
- * @param progress what the cli is doing
+ * @param progress - what the cli is doing
  * @returns the line, empty if there is nothing to tell
  */
 export function formatProgress(progress: Progress | undefined) {
@@ -1007,8 +1007,8 @@ export function formatProgress(progress: Progress | undefined) {
 
 /**
  * Format the headers of the columns
- * @param view the devices and the ui
- * @param widths the width of each column
+ * @param view - the devices and the ui
+ * @param widths - the width of each column
  * @returns the header row
  */
 function formatHeader(view: View, widths: ColumnWidths) {
@@ -1017,7 +1017,7 @@ function formatHeader(view: View, widths: ColumnWidths) {
 
 /**
  * Build the legend of the keys
- * @param view the devices and the ui
+ * @param view - the devices and the ui
  * @returns the legends, each with its key and its meaning
  */
 export function legendItems(view: View) {
@@ -1040,8 +1040,8 @@ export function legendItems(view: View) {
 
 /**
  * Put the legends in a row with the same space between them, from the left to the right of the terminal
- * @param items the legends
- * @param width the terminal width
+ * @param items - the legends
+ * @param width - the terminal width
  * @returns the row
  */
 export function spreadLegend(items: readonly { key: string; text: string }[], width: number) {
@@ -1059,7 +1059,7 @@ export function spreadLegend(items: readonly { key: string; text: string }[], wi
 
 /**
  * Format the summary of the devices
- * @param view the devices and the ui
+ * @param view - the devices and the ui
  * @returns the summary line
  */
 export function formatSummary(view: View) {
@@ -1069,7 +1069,7 @@ export function formatSummary(view: View) {
 
 /**
  * Pick the rows that fit the terminal height, the selected device stays in the middle of them
- * @param view the devices and the ui
+ * @param view - the devices and the ui
  * @returns the range of the devices to show
  */
 function visibleRows(view: View) {
@@ -1086,7 +1086,7 @@ function visibleRows(view: View) {
 
 /**
  * Tell how many devices are hidden above and below the rows shown
- * @param view the devices and the ui
+ * @param view - the devices and the ui
  * @returns the line, empty if every device is shown
  */
 function formatScrollHint(view: View) {
@@ -1097,7 +1097,7 @@ function formatScrollHint(view: View) {
 
 /**
  * Format the table of the devices
- * @param view the devices and the ui
+ * @param view - the devices and the ui
  * @returns the header, a blank line, then a row per device
  */
 export function formatTable(view: View) {
@@ -1108,7 +1108,7 @@ export function formatTable(view: View) {
 
 /**
  * Format the whole screen : title, table, progress and legend
- * @param view the sorted devices and the ui
+ * @param view - the sorted devices and the ui
  * @returns the lines to display
  */
 export function formatReport(view: View) {
@@ -1142,8 +1142,8 @@ const soundPlayers: SoundPlayer[] = [
 
 /**
  * Run a command
- * @param command the command
- * @param args its arguments
+ * @param command - the command
+ * @param args - its arguments
  * @returns the standard output, undefined if the command failed
  */
 async function run(command: string, args: string[]) {
@@ -1157,8 +1157,8 @@ async function run(command: string, args: string[]) {
 
 /**
  * Wait for a promise at most for a duration
- * @param promise the promise
- * @param ms the max duration
+ * @param promise - the promise
+ * @param ms - the max duration
  * @returns the promise result, undefined if too long or failed
  */
 async function withTimeout<Result>(promise: Promise<Result>, ms: number) {
@@ -1171,7 +1171,7 @@ async function withTimeout<Result>(promise: Promise<Result>, ms: number) {
 
 /**
  * Wait for a duration with a timer that does not keep the process alive nor needs to be cleared, unlike a sleep
- * @param ms the duration
+ * @param ms - the duration
  * @returns undefined once the duration is over
  */
 async function abortedAfter(ms: number) {
@@ -1208,11 +1208,11 @@ async function loadVendors() {
 
 /**
  * Send a packet to many hosts and collect the answers, sending to an unknown host also makes the OS look for its MAC address
- * @param request what to send
- * @param request.hosts the hosts
- * @param request.packet gives the packet to send to a host
- * @param request.port the UDP port
- * @param request.waitMs how long to wait for answers after sending
+ * @param request - what to send
+ * @param request.hosts - the hosts
+ * @param request.packet - gives the packet to send to a host
+ * @param request.port - the UDP port
+ * @param request.waitMs - how long to wait for answers after sending
  * @returns the answers by IP
  */
 async function ask(request: { hosts: readonly string[]; packet: (host: string) => Buffer; port: number; waitMs: number }) {
@@ -1249,8 +1249,8 @@ async function readGateways() {
 
 /**
  * Ask the reverse DNS name of an address to the system resolver and to every gateway, the box knows the names given by DHCP
- * @param ip the device address
- * @param gateways the gateway addresses
+ * @param ip - the device address
+ * @param gateways - the gateway addresses
  * @returns the first name found, undefined if nobody knows it
  */
 async function reverseLookup(ip: string, gateways: readonly string[]) {
@@ -1276,8 +1276,8 @@ async function reverseLookup(ip: string, gateways: readonly string[]) {
 
 /**
  * Time a TCP connection attempt : a device answers either by accepting or by refusing the connection
- * @param ip the device address
- * @param port the TCP port
+ * @param ip - the device address
+ * @param port - the TCP port
  * @returns the duration in milliseconds, undefined if nothing answered in time
  */
 async function timeConnection(ip: string, port: number) {
@@ -1296,7 +1296,7 @@ async function timeConnection(ip: string, port: number) {
 
 /**
  * Time a UDP datagram sent to a closed port : the device answers with an ICMP "port unreachable" error
- * @param ip the device address
+ * @param ip - the device address
  * @returns the duration in milliseconds, undefined if nothing answered in time
  */
 async function timeUdp(ip: string) {
@@ -1318,8 +1318,8 @@ async function timeUdp(ip: string) {
 
 /**
  * Tell if a TCP port accepts a connection, a refusal does not count here
- * @param ip the device address
- * @param port the TCP port
+ * @param ip - the device address
+ * @param port - the TCP port
  * @returns true if the connection was accepted in time
  */
 async function isPortOpen(ip: string, port: number) {
@@ -1335,7 +1335,7 @@ async function isPortOpen(ip: string, port: number) {
 
 /**
  * Find which ports of a device accept a connection
- * @param ip the device address
+ * @param ip - the device address
  * @returns the services accepting a connection
  */
 async function scanPorts(ip: string): Promise<PortScan> {
@@ -1346,7 +1346,7 @@ async function scanPorts(ip: string): Promise<PortScan> {
 
 /**
  * Try every way of getting an answer from a device once, the first answer wins so a device with some filtered ports is not slowed down by the timeout
- * @param ip the device address
+ * @param ip - the device address
  * @returns the fastest answer in milliseconds, undefined if the device did not answer
  */
 async function probeOnce(ip: string) {
@@ -1366,7 +1366,7 @@ async function probeOnce(ip: string) {
 /**
  * Measure how long a device takes to answer, without needing the root rights a ping needs.
  * Sleepy devices like cameras on wifi often ignore the first packets, so a second try is made.
- * @param ip the device address
+ * @param ip - the device address
  * @returns the fastest answer in milliseconds, undefined if the device does not answer
  */
 async function measureResponse(ip: string) {
@@ -1378,7 +1378,7 @@ async function measureResponse(ip: string) {
 
 /**
  * Collect the NetBIOS names of the hosts of every target
- * @param targets the networks
+ * @param targets - the networks
  * @returns the names by IP
  */
 async function collectNetbiosNames(targets: readonly ScanTarget[]) {
@@ -1393,7 +1393,7 @@ async function collectNetbiosNames(targets: readonly ScanTarget[]) {
 
 /**
  * Collect the mDNS names of some hosts, with one socket for all of them
- * @param hosts the addresses to ask
+ * @param hosts - the addresses to ask
  * @returns the names by IP
  */
 async function collectMdnsNames(hosts: readonly string[]) {
@@ -1408,12 +1408,12 @@ async function collectMdnsNames(hosts: readonly string[]) {
 
 /**
  * Find every name of a device : the mDNS and NetBIOS names are already collected, the reverse DNS is asked now
- * @param device the device
- * @param names the mDNS and NetBIOS names by IP
- * @param names.mdns the mDNS names
- * @param names.netbios the NetBIOS names
- * @param names.gateways the gateways asked for the reverse DNS name
- * @param previous the device as tracked by the previous sweeps, its reverse DNS name is kept instead of asking again
+ * @param device - the device
+ * @param names - the mDNS and NetBIOS names by IP
+ * @param names.mdns - the mDNS names
+ * @param names.netbios - the NetBIOS names
+ * @param names.gateways - the gateways asked for the reverse DNS name
+ * @param previous - the device as tracked by the previous sweeps, its reverse DNS name is kept instead of asking again
  * @returns the names by source, empty if nothing answered
  */
 async function findNames(device: FoundDevice, names: { gateways: readonly string[]; mdns: ReadonlyMap<string, string>; netbios: ReadonlyMap<string, string> }, previous: TrackedDevice | undefined) {
@@ -1434,9 +1434,9 @@ async function findNames(device: FoundDevice, names: { gateways: readonly string
 
 /**
  * Run a task on every item with a limited number of tasks at the same time, each device opens a lot of sockets
- * @param items the items
- * @param limit the max number of tasks running at the same time
- * @param task what to do with an item
+ * @param items - the items
+ * @param limit - the max number of tasks running at the same time
+ * @param task - what to do with an item
  */
 async function runLimited<Item>(items: readonly Item[], limit: number, task: (item: Item) => Promise<void>) {
   const queue = [...items]
@@ -1451,9 +1451,9 @@ async function runLimited<Item>(items: readonly Item[], limit: number, task: (it
 
 /**
  * Scan every network of this machine
- * @param targets the networks
- * @param known the devices tracked by the previous sweeps, their ports are not scanned again
- * @param report tells what the sweep is doing
+ * @param targets - the networks
+ * @param known - the devices tracked by the previous sweeps, their ports are not scanned again
+ * @param report - tells what the sweep is doing
  * @returns the devices found, with the best name known
  */
 async function sweep(targets: readonly ScanTarget[], known: ReadonlyMap<string, TrackedDevice>, report: (progress: Progress) => void) {
@@ -1510,7 +1510,7 @@ type Session = {
 
 /**
  * Build the view of the current devices
- * @param session the running session
+ * @param session - the running session
  * @returns the view
  */
 function viewOf(session: Session): View {
@@ -1531,7 +1531,7 @@ function viewOf(session: Session): View {
 
 /**
  * Show the report, only in a terminal
- * @param session the running session
+ * @param session - the running session
  */
 function render(session: Session) {
   // repainting in place (home, erase each line end, erase below) instead of clearing the screen avoids the flicker
@@ -1540,7 +1540,7 @@ function render(session: Session) {
 
 /**
  * Leave right away, without waiting for the scan in progress which can take several seconds
- * @param session the running session
+ * @param session - the running session
  */
 function quit(session: Session) {
   session.isOver = true
@@ -1551,7 +1551,7 @@ function quit(session: Session) {
 
 /**
  * Turn the live mode on or off : when it is off the scan stops after the current sweep, when it is on again sweeping restarts
- * @param session the running session
+ * @param session - the running session
  */
 function toggleLive(session: Session) {
   session.isLive = !session.isLive
@@ -1560,8 +1560,8 @@ function toggleLive(session: Session) {
 
 /**
  * Handle a keypress : navigate, edit, save or quit
- * @param session the running session
- * @param key the key
+ * @param session - the running session
+ * @param key - the key
  */
 function onKey(session: Session, key: Key) {
   const result = handleKey(viewOf(session), key)
@@ -1583,7 +1583,7 @@ function onKey(session: Session, key: Key) {
 
 /**
  * Play a sound with the first player that works, ring the terminal bell if none does
- * @param players the sound players to try, in order
+ * @param players - the sound players to try, in order
  */
 async function playSound(players: readonly SoundPlayer[]) {
   const [player, ...others] = players
@@ -1593,8 +1593,8 @@ async function playSound(players: readonly SoundPlayer[]) {
 
 /**
  * Notify the user with a desktop notification and a sound
- * @param appeared the devices that just appeared
- * @param labelOf gives the label of a device
+ * @param appeared - the devices that just appeared
+ * @param labelOf - gives the label of a device
  */
 function notify(appeared: readonly FoundDevice[], labelOf: (device: FoundDevice) => string) {
   const commands = buildNotificationCommands({ environment: process.env, platform: process.platform }, describeAppeared(appeared, labelOf))
@@ -1605,7 +1605,7 @@ function notify(appeared: readonly FoundDevice[], labelOf: (device: FoundDevice)
 
 /**
  * Sweep the networks once, update the devices and notify the new ones
- * @param session the running session
+ * @param session - the running session
  */
 async function sweepOnce(session: Session) {
   const found = await sweep(session.targets, session.devices, progress => {
@@ -1624,7 +1624,7 @@ async function sweepOnce(session: Session) {
 
 /**
  * Sweep the networks again and again while the live mode is on, until the user quits
- * @param session the running session
+ * @param session - the running session
  */
 async function sweepLoop(session: Session) {
   session.isSweeping = true
@@ -1653,8 +1653,8 @@ async function sweepLoop(session: Session) {
 
 /**
  * Wait for the next sweep while showing the remaining time, it stops when the live mode is turned off
- * @param session the running session
- * @param remainingMs the time left
+ * @param session - the running session
+ * @param remainingMs - the time left
  */
 async function countdown(session: Session, remainingMs: number) {
   session.progress = { label: `next scan in ${Math.ceil(remainingMs / msInSecond)}s` }
@@ -1666,7 +1666,7 @@ async function countdown(session: Session, remainingMs: number) {
 
 /**
  * Listen to the keyboard, in raw mode so the keys are received one by one
- * @param session the running session
+ * @param session - the running session
  */
 function listenToKeys(session: Session) {
   emitKeypressEvents(process.stdin)

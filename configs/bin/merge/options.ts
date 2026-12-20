@@ -35,35 +35,35 @@ export const colors = {
   /**
    * A dimmed, struck-through, red style for content a pending choice would delete, so it stays
    * visible instead of just vanishing from view before the choice is confirmed
-   * @param text the text to style
+   * @param text - the text to style
    * @returns the styled text
    */
   deletedContent: (text: string): string => strikeThrough(red(text)),
   divider: gray,
   /**
    * The key badge in the footer hints, e.g. `[w]`
-   * @param text the badge text
+   * @param text - the badge text
    * @returns the colored badge
    */
   keyBadge: (text: string): string => bold(cyan(text)),
   modification: yellow,
   /**
    * A dimmed style for the gap arrow while no choice has been made yet for the current block
-   * @param text the text to style
+   * @param text - the text to style
    * @returns the styled text
    */
   pendingChoice: (text: string): string => dim(gray(text)),
   /**
    * A dimmed, italicized style for the next/previous conflict's text, shown as a preview once
    * the true common context runs out, so it reads as "coming up" rather than actual context
-   * @param text the text to style
+   * @param text - the text to style
    * @returns the styled text
    */
   preview: (text: string): string => dim(italic(gray(text))),
   removal: red,
   /**
    * The box border / gap arrow / title for the side a pending or confirmed choice would overwrite
-   * @param text the text to color
+   * @param text - the text to color
    * @returns the colored text
    */
   selectedSide: (text: string): string => bold(blue(text)),
@@ -140,7 +140,7 @@ export const primaryHints: Hint[] = [
 /**
  * The footer's second row of keybinding hints. A function because the wrap toggle's description
  * depends on the current wrap state.
- * @param wrapEnabled whether wrapping is currently on
+ * @param wrapEnabled - whether wrapping is currently on
  * @returns the hints
  */
 export function getSecondaryHints(wrapEnabled: boolean): Hint[] {

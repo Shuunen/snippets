@@ -1,6 +1,6 @@
 /**
  * Merges an array of strings into a new array with unique values
- * @param {string[]} array the array to merge
+ * @param {string[]} array - the array to merge
  * @returns {string[]} a new array with unique values
  */
 function mergeUnique(array) {
@@ -9,7 +9,7 @@ function mergeUnique(array) {
 
 /**
  * Isolates lines from a string, removes duplicates and sorts them
- * @param {string} list the list
+ * @param {string} list - the list
  * @returns {string[]} the isolated and sorted lines
  */
 export function isolateLines(list) {
@@ -21,7 +21,7 @@ export function isolateLines(list) {
 
 /**
  * Converts an array of strings into a single string with line breaks
- * @param {string[]} lines the lines
+ * @param {string[]} lines - the lines
  * @returns {string} the list as a string with line breaks
  */
 export function linesToList(lines) {

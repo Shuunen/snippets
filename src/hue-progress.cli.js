@@ -19,7 +19,7 @@ process.env.NODE_TLS_REJECT_UNAUTHORIZED = '0'
 
 /**
  * Returns a hue color based on the progress percentage, from red to green
- * @param percent the progress percentage
+ * @param percent - the progress percentage
  * @returns the hue color between 0 (red) and 20000 (green)
  */
 function getHueColor(percent = 0) {
@@ -28,7 +28,7 @@ function getHueColor(percent = 0) {
 
 /**
  * Returns the body to emit a hue color based on the progress percentage
- * @param {number} percent the progress percentage
+ * @param {number} percent - the progress percentage
  * @returns the body to emit a hue color based on the progress percentage
  */
 function getHueColorBody(percent = 0) {
@@ -40,7 +40,7 @@ function getHueColorBody(percent = 0) {
 
 /**
  * Emit a hue color based on the progress percentage
- * @param {number} percent the progress percentage
+ * @param {number} percent - the progress percentage
  * @returns {Promise<void>} a promise that resolves when the hue color is emitted
  */
 async function setProgress(percent = 0) {

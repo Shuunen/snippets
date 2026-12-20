@@ -6,7 +6,7 @@ const prefix = 'dconf:'
 
 /**
  * Build the pseudo file path of a dconf folder, so it can be used wherever a local file path is expected
- * @param dconfPath the dconf folder, like `/org/gnome/mutter/`
+ * @param dconfPath - the dconf folder, like `/org/gnome/mutter/`
  * @returns the pseudo file path
  * @example dconfLocal('/org/gnome/mutter/') // 'dconf:/org/gnome/mutter/'
  */
@@ -16,7 +16,7 @@ export function dconfLocal(dconfPath: string): string {
 
 /**
  * Whether a local file path points into the dconf database
- * @param filepath the file path
+ * @param filepath - the file path
  * @returns true if it is a dconf pseudo path
  */
 export function isDconf(filepath: string): boolean {
@@ -25,7 +25,7 @@ export function isDconf(filepath: string): boolean {
 
 /**
  * Get the dconf folder out of a pseudo file path
- * @param filepath the pseudo file path
+ * @param filepath - the pseudo file path
  * @returns the dconf folder
  * @example dconfFolder('dconf:/org/gnome/mutter/') // '/org/gnome/mutter/'
  */
@@ -35,8 +35,8 @@ export function dconfFolder(filepath: string): string {
 
 /**
  * A shell command that shows how a backup file differs from its dconf folder, as there is no live file to give to `merge`
- * @param backupFile the backup file path
- * @param filepath the dconf pseudo file path
+ * @param backupFile - the backup file path
+ * @param filepath - the dconf pseudo file path
  * @returns the command, to run in bash
  * @example dconfCompareCommand('configs/files/gnome-mutter.dconf.ini', 'dconf:/org/gnome/mutter/') // 'diff configs/files/gnome-mutter.dconf.ini <(dconf dump /org/gnome/mutter/)'
  */
@@ -49,8 +49,8 @@ export type DconfRunner = (args: string[], input?: string) => { isOk: boolean; s
 
 /**
  * Run the real dconf binary
- * @param args the dconf arguments
- * @param input the text sent on stdin, if any
+ * @param args - the dconf arguments
+ * @param input - the text sent on stdin, if any
  * @returns whether dconf succeeded and what it printed
  */
 /* v8 ignore next */
@@ -61,8 +61,8 @@ const runDconf: DconfRunner = (args, input) => {
 
 /**
  * Dump a dconf folder as text (INI format), an empty string meaning the folder holds nothing
- * @param filepath the dconf pseudo file path
- * @param run runs one dconf command
+ * @param filepath - the dconf pseudo file path
+ * @param run - runs one dconf command
  * @returns the dump
  * @throws {Error} when dconf is missing or fails, so a failed dump is never mistaken for an empty folder
  */
@@ -74,8 +74,8 @@ export function readDconf(filepath: string, run: DconfRunner = runDconf): string
 
 /**
  * List the full dconf key paths of a dump
- * @param folder the dconf folder the dump comes from
- * @param dump the dump (INI format)
+ * @param folder - the dconf folder the dump comes from
+ * @param dump - the dump (INI format)
  * @returns the key paths
  * @example dconfKeys('/a/', '[/]\nx=1\n[b]\ny=2') // ['/a/x', '/a/b/y']
  */
@@ -93,9 +93,9 @@ export function dconfKeys(folder: string, dump: string): string[] {
 /**
  * Make a dconf folder hold exactly the given dump : the dump is loaded first (so a refused dump changes nothing),
  * then the keys the old content had and the dump lacks are reset
- * @param folder the dconf folder
- * @param rawContent the dump to load, windows line endings are fine
- * @param run runs one dconf command
+ * @param folder - the dconf folder
+ * @param rawContent - the dump to load, windows line endings are fine
+ * @param run - runs one dconf command
  * @returns true if the folder now holds exactly the dump, false if dconf refused something
  */
 export function replaceDconf(folder: string, rawContent: string, run: DconfRunner = runDconf): boolean {
@@ -116,8 +116,8 @@ export function replaceDconf(folder: string, rawContent: string, run: DconfRunne
 
 /**
  * Load a text dump into a dconf folder, making it identical to the dump
- * @param filepath the dconf pseudo file path
- * @param content the dump to load
+ * @param filepath - the dconf pseudo file path
+ * @param content - the dump to load
  * @returns true if dconf accepted it
  */
 /* v8 ignore next */

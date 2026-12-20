@@ -6,7 +6,7 @@ import { guessLanguage, padVisible, truncateLine } from './text'
 
 /**
  * Format a file's last-modified date as a readable "time ago" string, or a placeholder when it doesn't exist yet
- * @param modifiedAt the file's modification date, if it exists
+ * @param modifiedAt - the file's modification date, if it exists
  * @returns the formatted date
  */
 function formatModifiedDate(modifiedAt: Date | undefined): string {
@@ -16,9 +16,9 @@ function formatModifiedDate(modifiedAt: Date | undefined): string {
 /**
  * Build one pane's status line : encoding, guessed filetype, line count, and last-modified date,
  * truncated to fit the pane's width
- * @param details the pane's file details
- * @param language the guessed cli-highlight language, if any
- * @param width the pane's content width
+ * @param details - the pane's file details
+ * @param language - the guessed cli-highlight language, if any
+ * @param width - the pane's content width
  * @returns the status line
  */
 export function paneStatusLine(details: FileDetails, language: string | undefined, width: number): string {
@@ -29,7 +29,7 @@ export function paneStatusLine(details: FileDetails, language: string | undefine
 
 /**
  * Build a box's bottom border
- * @param contentWidth the box's inner content width
+ * @param contentWidth - the box's inner content width
  * @returns the bottom border line
  */
 function boxBottomLine(contentWidth: number): string {
@@ -38,8 +38,8 @@ function boxBottomLine(contentWidth: number): string {
 
 /**
  * Build the two boxes' bottom borders, each pane's status footer, and the trailing blank line
- * @param file the file being merged
- * @param widths the boxes' content widths
+ * @param file - the file being merged
+ * @param widths - the boxes' content widths
  * @returns the footer rows, top to bottom
  */
 export function buildBoxFooter(file: SyncFile, widths: ColumnWidths): string[] {

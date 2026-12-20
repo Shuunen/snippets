@@ -2,8 +2,8 @@ import { type DconfRunner, dconfCompareCommand, dconfFolder, dconfKeys, dconfLoc
 
 /**
  * A fake dconf that records every command and refuses the ones whose first word is listed
- * @param refused the commands to refuse
- * @param dump what `dconf dump` prints
+ * @param refused - the commands to refuse
+ * @param dump - what `dconf dump` prints
  * @returns the runner and the commands it received
  */
 function fakeRunner(refused: string[] = [], dump = 'old') {

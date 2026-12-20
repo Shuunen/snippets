@@ -17,7 +17,7 @@ if (!subsStat.isDirectory()) throw new Error(`Could not find subs folder ${subsF
 
 /**
  * Check if a subtitle file is a full caption
- * @param {string} filepath the filepath to sub
+ * @param {string} filepath - the filepath to sub
  * @returns {boolean} true if full caption
  */
 function isFullCaption(filepath) {
@@ -30,8 +30,8 @@ function isFullCaption(filepath) {
 
 /**
  * Bring a sub to the top of the folder
- * @param {string} fromPath the actual path of the sub like "D:\Downloads\Azerty.S01.1080p.WEBRip.x265-RARBG\Subs\Azerty.S01E01.1080p.WEBRip.x265-RARBG\4_French.srt"
- * @param {string} language the language of the sub like "fr"
+ * @param {string} fromPath - the actual path of the sub like "D:\Downloads\Azerty.S01.1080p.WEBRip.x265-RARBG\Subs\Azerty.S01E01.1080p.WEBRip.x265-RARBG\4_French.srt"
+ * @param {string} language - the language of the sub like "fr"
  * @returns {void}
  */
 function bringSubTop(fromPath, language) {
@@ -67,8 +67,8 @@ for (const subfolder of subfolders) {
 
 /**
  * Check subtitle
- * @param {string} filename the filename
- * @param {string} language the lang to check
+ * @param {string} filename - the filename
+ * @param {string} language - the lang to check
  * @returns {void}
  */
 // oxlint-disable-next-line max-statements

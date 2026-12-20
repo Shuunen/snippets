@@ -29,7 +29,7 @@ export function detectPlatform(): Platform {
 
 /**
  * The configs backed up on every platform
- * @param platform the detected platform
+ * @param platform - the detected platform
  * @returns the shared configs
  */
 function sharedConfigs(platform: Platform): Config[] {
@@ -75,7 +75,7 @@ function sharedConfigs(platform: Platform): Config[] {
 
 /**
  * The configs only backed up on Windows
- * @param platform the detected platform
+ * @param platform - the detected platform
  * @returns the windows-only configs
  */
 function windowsConfigs(platform: Platform): Config[] {
@@ -99,7 +99,7 @@ function windowsConfigs(platform: Platform): Config[] {
 
 /**
  * The configs only backed up on Linux
- * @param platform the detected platform
+ * @param platform - the detected platform
  * @returns the linux-only configs
  */
 function linuxConfigs(platform: Platform): Config[] {
@@ -133,7 +133,7 @@ function linuxConfigs(platform: Platform): Config[] {
 
 /**
  * Every config to back up on this machine
- * @param platform the detected platform
+ * @param platform - the detected platform
  * @returns the configs, shared ones first
  */
 export function getConfigs(platform: Platform): Config[] {

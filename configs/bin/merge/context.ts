@@ -14,9 +14,9 @@ type Walk = { lines: string[]; preview: string[] | undefined }
 /**
  * Walk outward from a conflict block in one direction through every consecutive common block,
  * collecting their lines, then surface the conflict block that stopped the walk as a preview
- * @param blocks the full ordered list of blocks for the file
- * @param from the index to start walking from
- * @param step +1 to walk forward, -1 to walk backward
+ * @param blocks - the full ordered list of blocks for the file
+ * @param from - the index to start walking from
+ * @param step - +1 to walk forward, -1 to walk backward
  * @returns the common lines gathered (in file order), plus the stopping block's lines if there is one
  */
 function walkContext(blocks: Block[], from: number, step: number): Walk {
@@ -38,8 +38,8 @@ function walkContext(blocks: Block[], from: number, step: number): Walk {
  * conflict block is hit, so a run of short common blocks doesn't starve the context view.
  * Once that happens, also surface that next conflict block's current text as a preview, so a
  * screen with room to spare shows what's coming up next instead of just going blank
- * @param blocks the full ordered list of blocks for the file
- * @param conflictBlock the conflict block to find context around
+ * @param blocks - the full ordered list of blocks for the file
+ * @param conflictBlock - the conflict block to find context around
  * @returns the surrounding common lines (closest line last (before) / first (after)), plus each
  * side's preview of the next conflict block beyond that, if any
  */
@@ -55,9 +55,9 @@ const budgetSplit = 2
 /**
  * Pick as much of the available before/after context as fits in a row budget, splitting it evenly
  * and letting one side use the other's leftover when it runs out of lines first
- * @param before the available context lines before the conflict, closest line last
- * @param after the available context lines after the conflict, closest line first
- * @param budget the total number of context rows available
+ * @param before - the available context lines before the conflict, closest line last
+ * @param after - the available context lines after the conflict, closest line first
+ * @param budget - the total number of context rows available
  * @returns the context lines that fit, same ordering as the input
  */
 export function pickContext(before: string[], after: string[], budget: number): { after: string[]; before: string[] } {

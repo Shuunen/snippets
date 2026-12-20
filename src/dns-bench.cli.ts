@@ -24,8 +24,8 @@ const halfDivisor = 2
 
 /**
  * Put a text in the middle of a column
- * @param text the text
- * @param width the width of the column
+ * @param text - the text
+ * @param width - the width of the column
  * @returns the padded text
  */
 export function center(text: string, width: number) {
@@ -35,7 +35,7 @@ export function center(text: string, width: number) {
 
 /**
  * Show a duration in milliseconds
- * @param ms the duration, undefined if unknown
+ * @param ms - the duration, undefined if unknown
  * @returns the text
  */
 export function formatMs(ms?: number) {
@@ -44,7 +44,7 @@ export function formatMs(ms?: number) {
 
 /**
  * Sort the servers from the fastest to the slowest on their median time, the servers that never answered are last
- * @param results the results of every server
+ * @param results - the results of every server
  * @returns the sorted results
  */
 export function rankResults(results: readonly ServerResult[]) {
@@ -54,7 +54,7 @@ export function rankResults(results: readonly ServerResult[]) {
 
 /**
  * Describe the result of a server, shown as soon as the server is done
- * @param result the result
+ * @param result - the result
  * @returns the line
  */
 export function formatServerLine(result: ServerResult) {
@@ -67,8 +67,8 @@ const noColor = (text: string) => text
 
 /**
  * Pick the color of a row : green for the fastest server, yellow for the podium, red for a server that never answered
- * @param index the rank of the row, from 0
- * @param answered true if the server answered at least once
+ * @param index - the rank of the row, from 0
+ * @param answered - true if the server answered at least once
  * @returns the function painting the text
  */
 function colorOf(index: number, answered: boolean) {
@@ -80,7 +80,7 @@ function colorOf(index: number, answered: boolean) {
 
 /**
  * Build the ranking table
- * @param results the results of every server
+ * @param results - the results of every server
  * @returns the lines to print, only the row cells are painted so the columns stay aligned
  */
 export function formatTable(results: readonly ServerResult[]) {
@@ -101,7 +101,7 @@ export function formatTable(results: readonly ServerResult[]) {
 
 /**
  * Explain why the results may be surprising : no server answered, or only the local DNS did
- * @param results the results of every server
+ * @param results - the results of every server
  * @returns the explanation, undefined when nothing looks wrong
  */
 export function diagnose(results: readonly ServerResult[]) {
@@ -116,7 +116,7 @@ export function diagnose(results: readonly ServerResult[]) {
 
 /**
  * Build the banner printed at start
- * @param version the version of the script
+ * @param version - the version of the script
  * @returns the lines
  */
 export function formatBanner(version: string) {
@@ -136,8 +136,8 @@ export function formatBanner(version: string) {
 
 /**
  * Describe what is going to be tested
- * @param serversCount the number of servers
- * @param settings the options
+ * @param serversCount - the number of servers
+ * @param settings - the options
  * @returns the line
  */
 export function describePlan(serversCount: number, settings: Pick<Settings, 'domains' | 'testsPerDomain'>) {
@@ -153,7 +153,7 @@ const version = '0.2'
 
 /**
  * Log every query that ended, the logger shows it only in debug mode
- * @param info the query
+ * @param info - the query
  */
 function logQuery(info: QueryInfo) {
   const { domain, index, result, server, total } = info
@@ -171,7 +171,7 @@ function printBanner() {
 
 /**
  * Print the ranking, then what may explain surprising results
- * @param results the results of every server
+ * @param results - the results of every server
  */
 function printReport(results: readonly ServerResult[]) {
   process.stdout.write(`\n${formatTable(results).join('\n')}\n`)

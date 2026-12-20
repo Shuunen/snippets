@@ -45,7 +45,7 @@ function logClear() {
 }
 /**
  *
- * @param {...any} stuff the things to log
+ * @param {...any} stuff - the things to log
  */
 function logAdd(/** @type {string[]} */ ...stuff) {
   logCount += 1

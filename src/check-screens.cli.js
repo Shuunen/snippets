@@ -32,7 +32,7 @@ const nbSpaces = 2
 
 /**
  * Colorize a text
- * @param {string} text the text to colorize
+ * @param {string} text - the text to colorize
  * @returns {string} the colorized text
  */
 function color(text) {
@@ -42,7 +42,7 @@ function color(text) {
 
 /**
  * Rename a file if badly named
- * @param {string} name the file name, like "Taxi_1998.DVDRip.jpg"
+ * @param {string} name - the file name, like "Taxi_1998.DVDRip.jpg"
  * @returns {string} the group name, like "Taxi 1998 DVDRip.jpg"
  */
 function renameIfNecessary(name) {
@@ -58,7 +58,7 @@ function renameIfNecessary(name) {
 
 /**
  * Generate a group name from a file name
- * @param {string} name the file name
+ * @param {string} name - the file name
  * @returns {string} the group name
  */
 function getGroupFromName(name) {
@@ -93,7 +93,7 @@ function getFiles() {
 
 /**
  * Group files by group name
- * @param {string[]} files the files to group
+ * @param {string[]} files - the files to group
  * @returns {Groups} the groups
  */
 function getGroups(files) {
@@ -109,7 +109,7 @@ function getGroups(files) {
 
 /**
  * Get the number of singles
- * @param {Groups} groups the groups to get singles from
+ * @param {Groups} groups - the groups to get singles from
  * @returns {number} the number of singles found
  */
 function getSingles(groups) {
@@ -124,8 +124,8 @@ function getSingles(groups) {
 
 /**
  * Report the number of singles
- * @param {Groups} groups the groups checked
- * @param {number} singles the number of singles found
+ * @param {Groups} groups - the groups checked
+ * @param {number} singles - the number of singles found
  * @returns {void}
  */
 function report(groups, singles) {

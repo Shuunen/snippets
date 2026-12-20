@@ -89,7 +89,7 @@ type ContextOptions = {
 
 /**
  * Create a benchmark context with in-memory files and a fake clock advancing 1ms per call
- * @param options the context options
+ * @param options - the context options
  * @returns the context, the recorded operations, the progress and the file memory
  */
 function createContext(options: ContextOptions = {}) {

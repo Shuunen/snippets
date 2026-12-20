@@ -24,7 +24,7 @@ const /** @type {Record<string, string>} */ examples = {
 const logger = new Logger()
 
 /**
- * @param {HtmlReporter} stats the stats to show
+ * @param {HtmlReporter} stats - the stats to show
  */
 function showReport(stats) {
   let report = 'Scan detected :\n'
@@ -39,7 +39,7 @@ function showReport(stats) {
 
 /**
  *
- * @param input the input
+ * @param input - the input
  */
 async function startReport(input = '') {
   let content = input // lets assume input is some html

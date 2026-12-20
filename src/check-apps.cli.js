@@ -31,8 +31,8 @@ const checkArchives = options.check === true
 /**
  * Calculate the similarity between two strings
  * @copyright 2018 Akash Kurdekar - MIT - https://github.com/aceakash/string-similarity
- * @param {string} firstString the first string
- * @param {string} secondString the second string
+ * @param {string} firstString - the first string
+ * @param {string} secondString - the second string
  * @returns {number} the similarity between the two strings
  */
 function stringsSimilarity(firstString, secondString) {
@@ -62,7 +62,7 @@ function stringsSimilarity(firstString, secondString) {
 
 /**
  * Colorize a text
- * @param {string} text the text to colorize
+ * @param {string} text - the text to colorize
  * @returns {string} the colorized text
  */
 function color(text) {
@@ -72,7 +72,7 @@ function color(text) {
 
 /**
  * Check if a name is a file
- * @param {string} name the name to check, like "Clavier.Plus.Plus_108.exe", "AviDeMux_280.7z" or "Uni.Extract_200_2024-11"
+ * @param {string} name - the name to check, like "Clavier.Plus.Plus_108.exe", "AviDeMux_280.7z" or "Uni.Extract_200_2024-11"
  * @returns {boolean} true if the name is a file
  */
 function isFile(name) {
@@ -81,7 +81,7 @@ function isFile(name) {
 
 /**
  * Get the extension of a (presumed) file name
- * @param {string} name the name to get the extension from, like "Clavier.Plus.Plus_108.exe", "AviDeMux_280.7z" or "Uni.Extract_200_2024-11" (folder)
+ * @param {string} name - the name to get the extension from, like "Clavier.Plus.Plus_108.exe", "AviDeMux_280.7z" or "Uni.Extract_200_2024-11" (folder)
  * @returns {string} the extension, like "exe", "7z" or ""
  */
 function getExtension(name) {
@@ -92,7 +92,7 @@ function getExtension(name) {
 
 /**
  * Generate a group name from a file name
- * @param {string} name the file name, like "Clavier.Plus.Plus_108.exe", "AviDeMux_280.7z" or "Uni.Extract_200_2024-11"
+ * @param {string} name - the file name, like "Clavier.Plus.Plus_108.exe", "AviDeMux_280.7z" or "Uni.Extract_200_2024-11"
  * @returns {string} the group name
  */
 function getGroupFromName(name) {
@@ -103,7 +103,7 @@ function getGroupFromName(name) {
 
 /**
  * Check if a name should be checked
- * @param {string} name the name to check, like "Clavier.Plus.Plus_108.exe", "AviDeMux_280.7z" or "Uni.Extract_200_2024-11"
+ * @param {string} name - the name to check, like "Clavier.Plus.Plus_108.exe", "AviDeMux_280.7z" or "Uni.Extract_200_2024-11"
  * @returns {boolean} true if the name should be checked
  */
 function shouldCheck(name) {
@@ -132,7 +132,7 @@ function getFiles() {
 
 /**
  * Group files by group name
- * @param {string[]} files the files to group
+ * @param {string[]} files - the files to group
  * @returns {Groups} the groups
  */
 function getGroups(files) {
@@ -149,8 +149,8 @@ function getGroups(files) {
 
 /**
  * Check if two group names are too close
- * @param {string[]} groupNames the groups names to check
- * @param {string} groupName the group name to check
+ * @param {string[]} groupNames - the groups names to check
+ * @param {string} groupName - the group name to check
  */
 function checkCloseName(groupNames, groupName) {
   for (const groupNameA of groupNames) {
@@ -165,7 +165,7 @@ function checkCloseName(groupNames, groupName) {
 
 /**
  * Check an archive for containing the same name, like "Clavier.Plus.Plus_108.7z" should contain a "Clavier.Plus.Plus_108" folder
- * @param {string} archive the archive to check, like "Clavier.Plus.Plus_108.7z"
+ * @param {string} archive - the archive to check, like "Clavier.Plus.Plus_108.7z"
  * @returns {Promise<void>} a promise that resolves to true if the archive contains the same name
  */
 async function checkArchive(archive) {
@@ -189,8 +189,8 @@ async function checkArchive(archive) {
 
 /**
  * Check if a group has a missing archive
- * @param {string[]} items the items to check, like ["Clavier.Plus.Plus_108" (folder), "Clavier.Plus.Plus_108.exe", "Clavier.Plus.Plus_108.7z"]
- * @param {string} groupName the group name to check, like "Clavier.Plus.Plus_108"
+ * @param {string[]} items - the items to check, like ["Clavier.Plus.Plus_108" (folder), "Clavier.Plus.Plus_108.exe", "Clavier.Plus.Plus_108.7z"]
+ * @param {string} groupName - the group name to check, like "Clavier.Plus.Plus_108"
  */
 async function checkMissingArchive(items, groupName) {
   if (groupName.startsWith('_')) return
@@ -207,7 +207,7 @@ const invalidVersionRegex = /[\b_](?<invalid>\d+\.\d*\.?\d*)/u
 
 /**
  * Check the name format
- * @param {string} name the group name to check, like "Clavier.Plus.Plus_108"
+ * @param {string} name - the group name to check, like "Clavier.Plus.Plus_108"
  */
 function checkNameFormat(name) {
   if (name.startsWith('_')) return
@@ -225,7 +225,7 @@ function checkNameFormat(name) {
 
 /**
  * Check the groups
- * @param {Groups} groups the groups to check
+ * @param {Groups} groups - the groups to check
  */
 async function checkGroups(groups) {
   const groupNames = Object.keys(groups)
